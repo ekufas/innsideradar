@@ -66,9 +66,10 @@ def cmd_report(args, cfg, store):
         try:
             from .model import build_model_page
             root = Path(cfg["database"]).resolve().parent.parent
-            mp = build_model_page(store, cfg, root / "portfolio.yaml", os.environ.get("GITHUB_REPOSITORY"))
+            mp = build_model_page(store, cfg, root / "portfolio.yaml", os.environ.get("GITHUB_REPOSITORY"),
+                                  today=as_of)
             if mp:
-                print(f"Modell: {mp['path']} · neste handel {mp['next']}")
+                print(f"Modell: {mp['path']} · handledag {mp['dates']['trade']}")
                 args._model = mp
         except Exception as exc:
             logging.warning("Modellside feilet: %s", exc)
@@ -89,12 +90,15 @@ def cmd_run(args, cfg, store):
     cmd_update(args, cfg, store)
     reports = cmd_report(args, cfg, store)
     link = os.environ.get("REPORT_URL")
-    for r in reports:
-        if r["period"] == "daily" and notify.send(r, cfg, link):
-            print("Varsel sendt")
+    if cfg.get("notify", {}).get("insider_daily"):
+        for r in reports:
+            if r["period"] == "daily" and notify.send(r, cfg, link):
+                print("Innsidevarsel sendt")
     mp = getattr(args, "_model", None)
-    if mp and mp["signal_today"] and notify.send_model(mp, (link or "") + "modell.html"):
-        print("Modellvarsel sendt")
+    if mp:
+        sent = notify.send_model(mp, today_oslo(), link)
+        if sent:
+            print(f"Modellvarsel sendt: {sent}")
 
 
 def cmd_universe(args, cfg, store):

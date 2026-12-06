@@ -1,5 +1,22 @@
 # Innsideradar
 
+**Nettside:** https://ekufas.github.io/innsideradar/ – viser neste handledag og hvilke aksjer modellen anbefaler å kjøpe og selge.
+
+## Modellen (momentum + innsidekjøp)
+
+- Score = momentum-persentil (kurs siste 12 mnd utenom siste måned) + inntil 50 poeng for innsidekjøp − 10 ved netto innsidesalg.
+- Handler kun én dag per kvartal: første handelsdag etter siste handelsdag i mars, juni, september og desember.
+- Antall aksjer = porteføljeverdi / 15 000 kr (maks 8). En aksje beholdes så lenge den er blant de 2 × N beste.
+- Månedlig sparing går i et indeksfond og brukes ved neste handledag.
+- Legg inn porteføljen din i `portfolio.yaml`, så viser nettsiden konkrete ordre (antall aksjer og beløp).
+- Varsler (ntfy): en uke før handledagen (selg fondsandeler) og på kvartalets siste handelsdag (endelige ordre).
+
+Innstillingene ligger under `model:` i `config.yaml`.
+
+---
+
+## Innsidedata (grunnlaget for innsidescoren)
+
 Screener innsidehandler på Oslo Børs, Euronext Expand og Euronext Growth, og rangerer selskapene der innsiderne ser ut til å kjøpe fordi de mener aksjen er for billig.
 
 Verktøyet henter alle meldinger om meldepliktig handel fra Newsweb, tolker dem og filtrerer bort støy (aksjeprogrammer, opsjoner, styrehonorar i aksjer, gaver og overføringer). Hver gjenværende handel får en score, og selskapene rangeres. Det lages rapporter for dag, uke, måned og år, og verktøyet kan sende push-varsel til mobilen.

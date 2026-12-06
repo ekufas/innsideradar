@@ -333,8 +333,10 @@ a.btn span{color:var(--muted);font-weight:400}h2{font-size:17px;margin:26px 0 8p
 
 
 def write_index(cfg: dict) -> None:
-    """Forside med lenker til siste rapporter – fin å legge på hjemskjermen på mobilen."""
+    """Forsiden er modellsiden (skrives av model.build_model_page). Lag bare en enkel side hvis den mangler."""
     out = Path(cfg["reports_dir"])
+    if (out / "modell.html").exists():
+        return
     labels = [("modell.html", "Modell: hva skal jeg kjøpe/selge?"), ("siste-daily.html", "Dagsrapport"), ("siste-weekly.html", "Ukesrapport"),
               ("siste-monthly.html", "Månedsrapport"), ("siste-yearly.html", "Årsrapport"),
               ("historikk.html", "Historikk: innsidestrategien"), ("backtest.txt", "Backtest (tall)")]

@@ -211,3 +211,21 @@ def test_rebalance_dates_skip_exchange_holidays():
     assert last_trading_day(2026, 12) == date(2026, 12, 30)     # 31.12 stengt
     assert last_trading_day(2024, 3) == date(2024, 3, 27)       # påske
     assert next_rebalance(date(2026, 12, 6), model_cfg({})) == date(2026, 12, 30)
+
+
+def test_plan_dates_and_notifications(monkeypatch):
+    from innsideradar import notify
+    from innsideradar.model import model_cfg, plan_dates
+    m = model_cfg({})
+    d = plan_dates(date(2026, 12, 6), m)
+    assert d["signal"] == date(2026, 12, 30) and d["trade"] == date(2027, 1, 4) and d["prep"] == date(2026, 12, 23)
+    assert plan_dates(date(2027, 1, 4), m)["trade_now"]          # selve handledagen
+    sent = []
+    monkeypatch.setattr(notify, "_post", lambda title, body, link, tags, priority="default": sent.append((title, body)) or True)
+    mp = {"dates": d, "need_from_fund": 20000, "signal_today": False,
+          "orders": {"sells": [], "buys": [{"ticker": "X", "name": "X ASA", "amount": 20000}]}}
+    assert notify.send_model(mp, date(2026, 12, 23)) == "forberedelse"
+    assert "20 000 kr" in sent[-1][1]
+    assert notify.send_model(mp, date(2026, 12, 10)) is None
+    mp["signal_today"] = True
+    assert notify.send_model(mp, date(2026, 12, 30)) == "ordre" and "KJØP X ASA" in sent[-1][1]

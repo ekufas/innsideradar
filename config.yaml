@@ -81,6 +81,8 @@ llm:
 
 # Valgfri push-varsling til mobilen via ntfy.sh (gratis app).
 # Sett miljøvariabelen NTFY_TOPIC til et hemmelig, tilfeldig emnenavn.
+# Modellen varsler en uke før handledagen (selg fond) og på kvartalets siste handelsdag (ordre).
 notify:
+  insider_daily: false        # daglige varsler om enkeltstående innsidekjøp (av – modellen er hovedsaken)
   min_score: 70
   max_items: 5

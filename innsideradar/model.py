@@ -111,6 +111,7 @@ class Candidate:
     insider: float
     net_selling: bool
     score: float
+    reasons: tuple = ()
 
 
 def rank(universe: Universe, trades: list[dict], d: str, cfg: dict, names: dict[str, str] | None = None,
@@ -127,13 +128,15 @@ def rank(universe: Universe, trades: list[dict], d: str, cfg: dict, names: dict[
     rows = price_rows or (lambda s: [])
     ins = {}
     for c in rank_companies(visible, dd, cfg, rows, history=visible, score_cache={}):
-        ins[yahoo_symbol(c.issuer_sign, cfg.get("symbol_overrides"))] = (c.score, c.sell_value > c.buy_value, c.issuer_name)
+        ins[yahoo_symbol(c.issuer_sign, cfg.get("symbol_overrides"))] = (
+            c.score, c.sell_value > c.buy_value, c.issuer_name, tuple(c.reasons[:3]), tuple(c.warnings[:2]))
     out = []
     for s, p in pct.items():
-        i_sc, net_sell, nm = ins.get(s, (0.0, False, None))
+        i_sc, net_sell, nm, why, warn = ins.get(s, (0.0, False, None, (), ()))
         score = p + m["weight_insider"] * i_sc / 100 - (m["net_sell_penalty"] if net_sell else 0)
         ticker = s[:-3] if s.endswith(".OL") else s
-        out.append(Candidate(s, ticker, nm or (names or {}).get(ticker, ticker), mom[s], p, i_sc, net_sell, score))
+        out.append(Candidate(s, ticker, nm or (names or {}).get(ticker, ticker), mom[s], p, i_sc, net_sell, score,
+                             why + warn))
     out.sort(key=lambda c: -c.score)
     return out
 
@@ -329,96 +332,133 @@ def load_portfolio(path: Path) -> dict | None:
 # ---------------------------------------------------------------------------
 PAGE = r"""<!DOCTYPE html><html lang="no"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Innsideradar – modell</title>
+<meta name="apple-mobile-web-app-title" content="Innsideradar"><meta name="theme-color" content="#1f5f8b">
+<title>Innsideradar – neste handledag {{ fmt_date(next_reb) }}</title>
 <style>
-.viz-root{color-scheme:light;--bg:#fafaf8;--surface-1:#fff;--text-primary:#191919;--text-secondary:#666;--line:#e4e3de;--grid:#ecebe6;
---series-1:#257de0;--bench:#8a8a85;--pos:#1e7a46;--neg:#b3401a;--accent:#1f5f8b;--hl:#eef5fd;--warnbg:#fff6e5}
-@media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;--bg:#161615;--surface-1:#1e1e1d;--text-primary:#efefef;--text-secondary:#9c9c9c;
---line:#2d2d2b;--grid:#2a2a28;--series-1:#338ced;--bench:#8b8b85;--pos:#4cc783;--neg:#f08a64;--accent:#6fb0dd;--hl:#1a2633;--warnbg:#2b2416}}
-*{box-sizing:border-box}body{margin:0}.viz-root{background:var(--bg);color:var(--text-primary);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;min-height:100vh}
-main{max-width:860px;margin:0 auto;padding:20px 16px 60px}a{color:var(--accent);text-decoration:none}
-h1{font-size:23px;margin:6px 0 2px}h2{font-size:17px;margin:28px 0 10px}.sub{color:var(--text-secondary);margin:0 0 14px}
-.card{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;position:relative}
-.next{background:var(--hl)}.next b{font-size:20px}
+.viz-root{color-scheme:light;--bg:#f6f6f3;--surface-1:#fff;--text-primary:#191919;--text-secondary:#66665f;--line:#e4e3de;--grid:#ecebe6;
+--series-1:#257de0;--bench:#8a8a85;--buy:#1e7a46;--buy-bg:#eaf6ef;--sell:#b3401a;--sell-bg:#fbeee8;--keep-bg:#f1f1ee;--accent:#1f5f8b;--hero:#16486b;--hero-fg:#fff}
+@media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;--bg:#141413;--surface-1:#1e1e1d;--text-primary:#efefef;--text-secondary:#a0a09a;--line:#2d2d2b;--grid:#2a2a28;
+--series-1:#338ced;--bench:#8b8b85;--buy:#4cc783;--buy-bg:#16271d;--sell:#f08a64;--sell-bg:#2e1c15;--keep-bg:#232321;--accent:#6fb0dd;--hero:#173a55;--hero-fg:#fff}}
+*{box-sizing:border-box}body{margin:0}
+.viz-root{background:var(--bg);color:var(--text-primary);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}a{color:var(--accent);text-decoration:none}
+.brand{margin-bottom:12px}.brand b{font-size:20px;display:block}.brand span{font-size:13px;color:var(--text-secondary)}
+.hero{background:var(--hero);color:var(--hero-fg);border-radius:16px;padding:18px 18px 16px}
+.hero .lab{font-size:13px;opacity:.8;text-transform:uppercase;letter-spacing:.05em}.hero .date{font-size:30px;font-weight:750;line-height:1.15;margin:2px 0}
+.hero .cd{font-size:15px;opacity:.9}.hero .status{display:inline-block;margin-top:10px;font-size:13px;background:rgba(255,255,255,.16);padding:3px 10px;border-radius:99px}
+.steps{margin:14px 0 0;padding:0;list-style:none;font-size:14px}.steps li{display:flex;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.steps li b{min-width:92px;opacity:.85}
+h2{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}h2 .cnt{font-size:13px;font-weight:500;color:var(--text-secondary)}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;letter-spacing:.03em}
+.pill.buy{background:var(--buy-bg);color:var(--buy)}.pill.sell{background:var(--sell-bg);color:var(--sell)}.pill.keep{background:var(--keep-bg);color:var(--text-secondary)}
+.order{background:var(--surface-1);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.order.buy{border-left-color:var(--buy)}.order.sell{border-left-color:var(--sell)}
+.order .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.order .nm{font-weight:650}.order .tk{color:var(--text-secondary);font-size:13px}
+.order .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.order .sub{font-size:13px;color:var(--text-secondary);margin-top:3px}
+.why{margin:6px 0 0;padding-left:16px;font-size:13px;color:var(--text-secondary)}.why li{margin:1px 0}
+.empty{background:var(--surface-1);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--text-secondary);font-size:14px}
+.banner{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px}
+.btn{display:inline-block;margin-top:8px;padding:7px 12px;border-radius:8px;background:var(--accent);color:#fff;font-size:14px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tk{color:var(--text-secondary);font-size:12px}
+tr.zone-buy td:first-child{box-shadow:inset 3px 0 var(--buy)}tr.zone-keep td:first-child{box-shadow:inset 3px 0 var(--line)}
+.zone-label td{background:var(--bg);font-size:12px;color:var(--text-secondary);font-weight:600;padding:5px 6px}
+.scroll{overflow-x:auto;background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:2px 8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tile{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.tile .k{font-size:13px;color:var(--text-secondary)}
 .tile .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.tile .s{font-size:13px;color:var(--text-secondary)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:12px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pos{color:var(--pos)}.neg{color:var(--neg)}
-tr.in td{background:var(--hl)}.tag{font-size:12px;color:var(--text-secondary)}.scroll{overflow-x:auto}
-.order{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.order:last-child{border:0}
-.buy b{color:var(--pos)}.sell b{color:var(--neg)}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;position:relative}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text-secondary);margin:0 0 6px}
 .legend i{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:6px}
 .axis text{fill:var(--text-secondary);font-size:11px}.gridl{stroke:var(--grid)}
 .tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .tip i{display:inline-block;width:10px;height:2px;margin-right:6px;vertical-align:middle}
+.pos{color:var(--buy)}.neg{color:var(--sell)}
 .note{font-size:13px;color:var(--text-secondary);border-left:3px solid var(--line);padding:4px 12px;margin-top:22px}.note li{margin:3px 0}
 details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14px}
 </style></head><body class="viz-root"><main>
-<a href="index.html">‹ Innsideradar</a>
-<h1>Modell: momentum + innsidekjøp</h1>
-<p class="sub">Få og store handler – kun ved kvartalsslutt · data per {{ fmt_date(as_of) }}</p>
+<div class="brand"><b>Innsideradar</b><span>Momentum + innsidekjøp · data {{ fmt_date(as_of) }}</span></div>
 
-<div class="card next">
- {% if signal_today %}<b>Handledag nå!</b><br>Kvartalet er slutt. Gjennomfør handlene under første handelsdag etter {{ fmt_date(next_reb) }}.
- {% else %}<b>Neste handel: {{ fmt_date(next_reb) }}</b> <span class="tag">(om {{ days_left }} dager)</span><br>
- Gjør ingenting før da. Spar månedlig i indeksfondet. Listen under er slik den ser ut i dag og kan endre seg frem mot kvartalsslutt.{% endif %}
-</div>
+<section class="hero">
+ <div class="lab">{{ 'Handledag' if trade_now else 'Neste handledag' }}</div>
+ <div class="date">{{ weekday(trade_day) }} {{ fmt_date(trade_day) }}</div>
+ <div class="cd">{% if trade_now %}Gjennomfør ordrene under i dag.{% elif days_left == 1 %}I morgen{% else %}Om {{ days_left }} dager{% endif %}</div>
+ <div class="status">{% if trade_now %}Endelige ordre{% elif days_left <= 7 %}Snart – ordrene kan fortsatt endre seg litt{% else %}Foreløpige ordre – listen oppdateres daglig{% endif %}</div>
+ <ul class="steps">
+  <li><b>{{ fmt_short(prep_day) }}</b><span>Selg ca. {{ kr(need_from_fund) if need_from_fund > 0 else '0 kr' }} i indeksfondet, så pengene er klare.</span></li>
+  <li><b>{{ fmt_short(trade_day) }}</b><span>{% if od.sells %}Selg {{ od.sells|length }}, kjøp{% else %}Kjøp{% endif %} {{ od.buys|length }} aksje{{ 'r' if od.buys|length != 1 }} (limitordre). Oppdater porteføljen etterpå.</span></li>
+  <li><b>Hver måned</b><span>Spar {{ kr(saving) }} i indeksfondet. Ingen andre handler.</span></li>
+ </ul>
+</section>
 
-<h2>Dine ordre {% if not signal_today %}(foreløpig){% endif %}</h2>
-<div class="card">
 {% if example %}
- <p style="margin:0 0 8px">Legg inn porteføljen din i <a href="{{ edit_url }}">portfolio.yaml</a>, så regner modellen ut nøyaktig hva du skal kjøpe og selge. Inntil da: <b>eksempel med {{ kr(od.total) }}</b> i indeksfondet.</p>
+<div class="banner">Du har ikke lagt inn porteføljen din ennå. Ordrene under er et <b>eksempel med {{ kr(od.total) }}</b>.
+<br><a class="btn" href="{{ edit_url }}">Legg inn porteføljen</a></div>
 {% endif %}
- <div class="tag" style="margin-bottom:6px">Portefølje {{ kr(od.total) }} → {{ od.n }} aksje{{ 'r' if od.n != 1 }} à ca. {{ kr(od.target) }}</div>
- {% for s in od.sells %}<div class="order sell"><span><b>SELG</b> {{ s.ticker }}</span><span>{{ "%.0f"|format(s.shares) }} aksjer · {{ kr(s.value) }}</span></div>{% endfor %}
- {% for b in od.buys %}<div class="order buy"><span><b>KJØP</b> {{ b.name }} ({{ b.ticker }})</span><span>{% if b.shares %}{{ b.shares }} aksjer · {% endif %}{{ kr(b.amount) }}</span></div>{% endfor %}
- {% for t in od.keep %}<div class="order"><span>BEHOLD {{ t }}</span><span class="tag">fortsatt blant de {{ (od.n * buffer)|int }} beste</span></div>{% endfor %}
- {% if not od.sells and not od.buys %}<div class="order"><span>Ingen endringer.</span></div>{% endif %}
- <div class="tag" style="margin-top:6px">Igjen i indeksfondet: {{ kr(od.left_in_fund) }} · <a href="{{ edit_url }}">oppdater portefølje</a></div>
-</div>
 
-<h2>Toppliste nå</h2>
+<h2><span class="pill buy">KJØP</span> Anbefalt kjøpt <span class="cnt">{{ od.buys|length }}</span></h2>
+{% for b in od.buys %}{% set c = cand[b.ticker] %}
+<div class="order buy">
+ <div class="top"><div><span class="nm">{{ b.name }}</span> <span class="tk">{{ b.ticker }}</span></div><div class="amt">{{ kr(b.amount) }}</div></div>
+ <div class="sub">{% if b.shares %}ca. {{ b.shares }} aksjer à {{ nok_price(b.price) }} · {% endif %}#{{ c.rank }} på listen · score {{ "%.0f"|format(c.score) }}</div>
+ <ul class="why"><li>Kurs siste 12 mnd: {{ pct(c.momentum) }} (bedre enn {{ "%.0f"|format(c.momentum_pct) }} % av børsen)</li>
+ {% for r in c.reasons[:2] %}<li>{{ r }}</li>{% endfor %}{% if not c.reasons %}<li>Ingen innsidekjøp siste {{ window }} dager</li>{% endif %}</ul>
+</div>{% else %}<div class="empty">Ingen nye kjøp {{ 'nå' if trade_now else 'denne gangen' }}{% if od.total < min_pos %} – porteføljen må være minst {{ kr(min_pos) }} før første kjøp{% endif %}.</div>{% endfor %}
+
+<h2><span class="pill sell">SELG</span> Anbefalt solgt <span class="cnt">{{ od.sells|length }}</span></h2>
+{% for s in od.sells %}{% set c = cand.get(s.ticker) %}
+<div class="order sell">
+ <div class="top"><div><span class="nm">{{ names.get(s.ticker, s.ticker) }}</span> <span class="tk">{{ s.ticker }}</span></div><div class="amt">{{ "%.0f"|format(s.shares) }} aksjer</div></div>
+ <div class="sub">ca. {{ kr(s.value) }} · {% if c %}#{{ c.rank }} på listen – utenfor de {{ keep_n }} beste{% else %}oppfyller ikke lenger kravene (likviditet/kurs){% endif %}</div>
+</div>{% else %}<div class="empty">{{ 'Ingen salg – du eier ingen aksjer ennå.' if not holdings else 'Ingen salg – alle aksjene dine er fortsatt blant de ' ~ keep_n ~ ' beste.' }}</div>{% endfor %}
+
+{% if od.keep %}
+<h2><span class="pill keep">BEHOLD</span> Beholdes <span class="cnt">{{ od.keep|length }}</span></h2>
+{% for t in od.keep %}{% set c = cand.get(t) %}<div class="order"><div class="top"><div><span class="nm">{{ names.get(t, t) }}</span> <span class="tk">{{ t }}</span></div><div class="tk">#{{ c.rank if c else '–' }}</div></div></div>{% endfor %}
+{% endif %}
+
+<p style="font-size:13px;color:var(--text-secondary);margin-top:10px">Portefølje {{ kr(od.total) }} → {{ od.n }} aksje{{ 'r' if od.n != 1 }} à ca. {{ kr(od.target) }}. Igjen i indeksfondet etter handel: {{ kr(od.left_in_fund) }}. {% if not example %}<a href="{{ edit_url }}">Oppdater portefølje</a>{% endif %}</p>
+
+<h2>Listen akkurat nå</h2>
 <div class="scroll"><table>
-<tr><th>#</th><th>Selskap</th><th class="n">Kurs 12 mnd</th><th class="n">Innside</th><th class="n">Score</th></tr>
-{% for c in top %}<tr class="{{ 'in' if loop.index <= n_now }}"><td>{{ loop.index }}</td><td>{{ c.name }} <span class="tag">{{ c.ticker }}</span>{% if c.net_selling %}<br><span class="tag neg">netto innsidesalg</span>{% endif %}</td>
+<tr><th>#</th><th>Selskap</th><th class="n">12 mnd</th><th class="n">Innside</th><th class="n">Score</th></tr>
+<tr class="zone-label"><td colspan="5">Kjøpssone – de {{ od.n }} beste</td></tr>
+{% for c in top %}{% if loop.index == od.n + 1 %}<tr class="zone-label"><td colspan="5">Beholdsone – aksjer du eier, beholdes til og med #{{ keep_n }}</td></tr>{% endif %}
+{% if loop.index == keep_n + 1 %}<tr class="zone-label"><td colspan="5">Utenfor – selges hvis du eier dem</td></tr>{% endif %}
+<tr class="{{ 'zone-buy' if loop.index <= od.n else ('zone-keep' if loop.index <= keep_n else '') }}"><td>{{ loop.index }}</td>
+<td>{{ c.name }} <span class="tk">{{ c.ticker }}</span>{% if c.net_selling %}<br><span class="tk neg">netto innsidesalg</span>{% endif %}{% if c.ticker in holdings %}<br><span class="tk">du eier</span>{% endif %}</td>
 <td class="n">{{ pct(c.momentum) }}</td><td class="n">{{ "%.0f"|format(c.insider) if c.insider else "–" }}</td><td class="n"><b>{{ "%.0f"|format(c.score) }}</b></td></tr>{% endfor %}
 </table></div>
-<p class="tag">Uthevet: de {{ n_now }} som eies med en portefølje på {{ kr(example_value) }}. En aksje du eier beholdes så lenge den er blant de {{ (n_now * buffer)|int }} beste.</p>
 
-<h2>Historisk test: spar {{ kr(saving) }} i måneden</h2>
-<p class="sub">{{ fmt_date(sim.days[0]) }} – {{ fmt_date(sim.days[-1]) }}, med kurtasje, spread og alle regler over</p>
+<h2>Historisk test</h2>
+<p style="margin:-4px 0 10px;font-size:14px;color:var(--text-secondary)">Spar {{ kr(saving) }} i måneden fra {{ fmt_date(sim.days[0]) }}, med alle regler, kurtasje og spread</p>
 <div class="tiles">
- <div class="tile"><div class="k">Modellen</div><div class="v">{{ kr(sim['values'][-1]) }}</div><div class="s">{{ pct(irr_model) }} per år</div></div>
+ <div class="tile"><div class="k">Med modellen</div><div class="v">{{ kr(sim['values'][-1]) }}</div><div class="s">{{ pct(irr_model) }} per år</div></div>
  <div class="tile"><div class="k">Bare indeksfond</div><div class="v">{{ kr(sim.index_values[-1]) }}</div><div class="s">{{ pct(irr_index) }} per år</div></div>
  <div class="tile"><div class="k">Innbetalt</div><div class="v">{{ kr(contrib) }}</div><div class="s">{{ n_buys }} kjøp · {{ n_sells }} salg</div></div>
- <div class="tile"><div class="k">Kurtasje + spread</div><div class="v">{{ kr(sim.costs) }}</div><div class="s">{{ pct(sim.costs / contrib, False) }} av innbetalt</div></div>
+ <div class="tile"><div class="k">Største fall</div><div class="v">{{ pct(mdd_model) }}</div><div class="s">Indeksfond: {{ pct(mdd_index) }}</div></div>
 </div>
 <div class="card" id="chart">
  <div class="legend"><span><i style="border-color:var(--series-1)"></i>Modellen</span><span><i style="border-color:var(--bench);border-top-style:dashed"></i>Indeksfond (OSEBX)</span></div>
  <div id="plot"></div><div class="tip" id="tip"></div>
 </div>
-<div class="scroll"><table>
+<details><summary>År for år</summary><div class="scroll" style="margin-top:8px"><table>
 <tr><th>År</th><th class="n">Modellen</th><th class="n">OSEBX</th></tr>
 {% for y, a, b in yearly %}<tr><td>{{ y }}</td><td class="n {{ 'pos' if a > 0 else 'neg' }}">{{ pct(a) }}</td><td class="n {{ 'pos' if b > 0 else 'neg' }}">{{ pct(b) }}</td></tr>{% endfor %}
-</table></div>
-<p class="tag">Årsavkastning er tidsvektet (uavhengig av når pengene ble satt inn). Største fall fra topp: modellen {{ pct(mdd_model) }}, OSEBX {{ pct(mdd_index) }}.</p>
-
-<details><summary>Vis alle handler i testen</summary><div class="scroll"><table>
+</table></div></details>
+<details><summary>Alle handler i testen ({{ sim.log|length }})</summary><div class="scroll" style="margin-top:8px"><table>
 <tr><th>Dato</th><th></th><th>Aksje</th><th class="n">Beløp</th><th class="n">Resultat</th></tr>
-{% for t in sim.log|reverse %}<tr><td style="white-space:nowrap">{{ t.date }}</td><td>{{ 'Kjøp' if t.action == 'buy' else 'Salg' }}</td><td>{{ t.get('name') or names.get(t.symbol[:-3], t.symbol[:-3]) }}</td>
-{% set r = t.get('ret') %}<td class="n">{{ kr(t.amount) }}</td><td class="n {{ 'pos' if (r or 0) > 0 else 'neg' }}">{{ pct(r) if r is not none else '' }}</td></tr>{% endfor %}
+{% for t in sim.log|reverse %}{% set r = t.get('ret') %}<tr><td style="white-space:nowrap">{{ t.date }}</td><td>{{ 'Kjøp' if t.action == 'buy' else 'Salg' }}</td><td>{{ t.get('name') or names.get(t.symbol[:-3], t.symbol[:-3]) }}</td>
+<td class="n">{{ kr(t.amount) }}</td><td class="n {{ 'pos' if (r or 0) > 0 else 'neg' }}">{{ pct(r) if r is not none else '' }}</td></tr>{% endfor %}
 </table></div></details>
 
-<div class="note"><b>Reglene</b><ul>
-<li>Score = momentum-persentil (kurs siste 12 mnd utenom siste måned) + {{ m.weight_insider }} × innsidescore/100, minus {{ m.net_sell_penalty }} ved netto innsidesalg. Bare aksjer over {{ m.min_price|int }} kr med mer enn {{ kr(m.min_avg_daily_value) }} omsatt per dag.</li>
-<li>Handler kun ved slutten av {{ months }}. Kjøp/salg gjøres første handelsdag etter.</li>
-<li>Antall aksjer = porteføljeverdi / {{ kr(m.min_position) }}, maks {{ m.max_positions }}. Minstebeløpet gjør at kurtasjen blir under 0,3 % per handel.</li>
-<li>Månedlig sparing går i et indeksfond (ingen kurtasje) og brukes til kjøp ved neste kvartalsslutt.</li>
-<li><b>Forbehold:</b> Testen er kort (2021–2026) og noen få aksjer med svært stor oppgang betyr mye. Selskaper som er avnotert mangler i kursdataene, noe som trekker resultatet opp.
-Modellen kan falle mye mer enn indeksen underveis. Historisk avkastning er ingen garanti. Ikke investeringsråd.</li></ul></div>
+<div class="note"><b>Slik virker modellen</b><ul>
+<li><b>Score</b> = momentum (kursutvikling siste 12 mnd utenom siste måned, som persentil 0–100) + inntil {{ m.weight_insider }} poeng for innsidekjøp − {{ m.net_sell_penalty }} ved netto innsidesalg. Bare aksjer over {{ m.min_price|int }} kr med mer enn {{ kr(m.min_avg_daily_value) }} i daglig omsetning.</li>
+<li><b>Handler kun fire ganger i året</b>, første handelsdag etter siste handelsdag i {{ months }}.</li>
+<li><b>Antall aksjer</b> = porteføljeverdi / {{ kr(min_pos) }}, maks {{ m.max_positions }}. En aksje du eier, beholdes så lenge den er blant de {{ m.buffer|int }} × N beste. Aksjer fylles ikke opp eller trimmes.</li>
+<li><b>Sparing</b> går i et indeksfond (ingen kurtasje) og brukes ved neste handledag. Ha fond og aksjer på samme ASK.</li>
+<li><b>Forbehold:</b> Testperioden er kort, noen få aksjer med svært stor oppgang betyr mye, og avnoterte selskaper mangler i dataene. Modellen faller mer enn indeksen i dårlige perioder. Historisk avkastning er ingen garanti, og dette er ikke investeringsråd.</li></ul></div>
 </main>
 <script>
 (function(){
@@ -429,15 +469,15 @@ Modellen kan falle mye mer enn indeksen underveis. Historisk avkastning er ingen
  function el(t, a, p){ const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
  function draw(){
   plot.innerHTML = '';
-  const W = plot.clientWidth, nar = W < 500, H = nar ? 260 : 320, L = 48, R = nar ? 70 : 84, T = 10, B = 24, pw = W - L - R, ph = H - T - B, n = D.days.length;
-  const hi = Math.max(...D.a, ...D.b) * 1.05, lo = 0;
-  const x = i => L + i * pw / (n - 1), y = v => T + (hi - v) / (hi - lo) * ph;
+  const W = plot.clientWidth, nar = W < 500, H = nar ? 240 : 300, L = 46, R = nar ? 50 : 60, T = 10, B = 24, pw = W - L - R, ph = H - T - B, n = D.days.length;
+  const hi = Math.max(...D.a, ...D.b) * 1.05;
+  const x = i => L + i * pw / (n - 1), y = v => T + (hi - v) / hi * ph;
   const svg = el('svg', {width: W, height: H}, plot), g = el('g', {'class': 'axis'}, svg);
-  const step = [50000,100000,200000,250000,500000,1000000].find(s => hi / s <= 6);
-  for (let v = 0; v < hi; v += step) { el('line', {'class': 'gridl', x1: L, x2: W - R, y1: y(v), y2: y(v)}, g); el('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end'}, g).textContent = (v >= 1e6 ? (v/1e6) + ' M' : (v/1000) + 'k'); }
+  const step = [50000,100000,200000,250000,500000,1000000].find(s => hi / s <= 5);
+  for (let v = 0; v < hi; v += step) { el('line', {'class': 'gridl', x1: L, x2: W - R, y1: y(v), y2: y(v)}, g); el('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end'}, g).textContent = (v >= 1e6 ? (v/1e6).toLocaleString('nb-NO') + ' M' : (v/1000) + 'k'); }
   const seen = {}; D.days.forEach((d, i) => { const yr = d.slice(0,4); if (d.slice(5,7) === '01' && !seen[yr]) { seen[yr] = 1; el('text', {x: x(i), y: H - 6, 'text-anchor': 'middle'}, g).textContent = yr; } });
   S.slice().reverse().forEach(([k, c, dash]) => el('path', {d: 'M' + D[k].map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' L'), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-dasharray': dash}, svg));
-  const used = []; S.forEach(([k, c, d, lab]) => { let ey = y(D[k][n-1]); while (used.some(u => Math.abs(u - ey) < 14)) ey += 14; used.push(ey);
+  const used = []; S.forEach(([k]) => { let ey = y(D[k][n-1]); while (used.some(u => Math.abs(u - ey) < 14)) ey += 14; used.push(ey);
    el('text', {x: L + pw + 5, y: ey + 4, 'font-size': nar ? 10.5 : 12, 'font-weight': 600, fill: 'var(--text-primary)'}, svg).textContent = Math.round(D[k][n-1]/1000) + 'k'; });
   const xh = el('line', {y1: T, y2: H - B, stroke: 'var(--text-secondary)', opacity: 0}, svg);
   const dots = S.map(([k, c]) => el('circle', {r: 4, fill: c, stroke: 'var(--surface-1)', 'stroke-width': 2, opacity: 0}, svg));
@@ -448,7 +488,7 @@ Modellen kan falle mye mer enn indeksen underveis. Historisk avkastning er ingen
    S.forEach(([k], j) => { dots[j].setAttribute('cx', x(i)); dots[j].setAttribute('cy', y(D[k][i])); dots[j].setAttribute('opacity', 1); });
    tip.innerHTML = '<div style="color:var(--text-secondary)">' + D.days[i] + ' · innbetalt ' + kr(D.c[i]) + '</div>' + S.map(([k, c, d, lab]) => '<div><i style="background:' + c + '"></i>' + lab + ' <b>' + kr(D[k][i]) + '</b></div>').join('');
    tip.style.display = 'block'; const cr = card.getBoundingClientRect(), px = r.left - cr.left + x(i);
-   let left = px + 14; if (left + tip.offsetWidth > cr.width - 4) left = px - tip.offsetWidth - 14; tip.style.left = Math.max(4, left) + 'px'; tip.style.top = '40px'; }
+   let left = px + 14; if (left + tip.offsetWidth > cr.width - 4) left = px - tip.offsetWidth - 14; tip.style.left = Math.max(4, left) + 'px'; tip.style.top = '36px'; }
   function hide(){ tip.style.display = 'none'; xh.setAttribute('opacity', 0); dots.forEach(d => d.setAttribute('opacity', 0)); }
   hit.addEventListener('mousemove', show); hit.addEventListener('mouseleave', hide);
   hit.addEventListener('touchstart', show, {passive: true}); hit.addEventListener('touchmove', show, {passive: true}); hit.addEventListener('touchend', () => setTimeout(hide, 1500));
@@ -459,6 +499,7 @@ Modellen kan falle mye mer enn indeksen underveis. Historisk avkastning er ingen
 
 MONTH_NAMES = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september",
                "oktober", "november", "desember"]
+WEEKDAYS = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"]
 
 
 def _yearly(series: list[float], days: list[str]) -> dict[str, float]:
@@ -477,7 +518,34 @@ def _mdd(series: list[float]) -> float:
     return mdd
 
 
-def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | None = None) -> dict | None:
+def next_trading_day(d: date) -> date:
+    d += timedelta(days=1)
+    while _closed(d):
+        d += timedelta(days=1)
+    return d
+
+
+def plan_dates(today: date, m: dict) -> dict:
+    """Signaldag (siste handelsdag i kvartalet), handledag (neste handelsdag) og forberedelsesdag."""
+    signal = next_rebalance(today, m)
+    trade = next_trading_day(signal)
+    # Hvis vi er på handledagen selv (dagen etter forrige signal), vis den
+    prev_signal = None
+    probe = today - timedelta(days=1)
+    while _closed(probe):
+        probe -= timedelta(days=1)
+    if probe.month in m["rebalance_months"] and probe == last_trading_day(probe.year, probe.month):
+        prev_signal = probe
+    if prev_signal and today == next_trading_day(prev_signal):
+        signal, trade = prev_signal, today
+    prep = signal - timedelta(days=7)
+    while _closed(prep):
+        prep -= timedelta(days=1)
+    return {"signal": signal, "trade": trade, "prep": prep, "trade_now": today == trade}
+
+
+def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | None = None,
+                     today: date | None = None) -> dict | None:
     from jinja2 import Environment
     from markupsafe import Markup
 
@@ -503,55 +571,71 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
 
     trades = sorted(store.trades(), key=lambda t: t["trade_date"])
     cands = rank(U, trades, as_of, cfg, names=names, price_rows=rows)
+    cand = {}
+    for i, c in enumerate(cands, 1):
+        c.rank = i
+        cand[c.ticker] = c
+        names.setdefault(c.ticker, c.name)
 
     pf = load_portfolio(portfolio_path)
     prices = {c.ticker: U.price(c.symbol, as_of) or U.last_price(c.symbol, as_of) for c in cands}
+    holdings = (pf or {}).get("holdings", {})
     od, example = None, False
     if pf:
-        for t in pf["holdings"]:
+        for t in holdings:
             if t not in prices:
                 prices[t] = U.last_price(yahoo_symbol(t, cfg.get("symbol_overrides")), as_of) or 0
-        od = orders(cands, pf["holdings"], pf["index_fund_value"], pf["cash"], prices, m)
-    if not od or od["total"] < m["min_position"]:
-        # Ingen portefølje lagt inn ennå: vis et eksempel
-        od = orders(cands, {}, max(m["min_position"] * 3, 30_000), 0, prices, m)
-        example = True
-    example_value = od["total"]
-    n_now = target_count(example_value, m)
+        od = orders(cands, holdings, pf["index_fund_value"], pf["cash"], prices, m)
+    if not od or od["total"] <= 0:
+        od = orders(cands, {}, max(m["min_position"], 2 * m["monthly_saving"]), 0, prices, m)
+        example, holdings = True, {}
+    sells_value = sum(s["value"] for s in od["sells"])
+    cash = (pf or {}).get("cash", 0) if not example else 0
+    need_from_fund = max(0.0, sum(b["amount"] for b in od["buys"]) - sells_value - cash)
 
-    today = date.today()
-    nxt = next_rebalance(today, m)
+    today = today or date.today()
+    pdates = plan_dates(today, m)
     contrib = -sum(cf for _, cf in sim["flows"][:-1])
-    contrib_series, acc, fi = [], 0.0, 0
     flow_days = {d for d, _ in sim["flows"][:-1]}
+    contrib_series, acc = [], 0.0
     for d in sim["days"]:
         if d in flow_days:
             acc += m["monthly_saving"]
         contrib_series.append(acc)
     nav, bench = sim["nav"], [U.bench[d] for d in sim["days"]]
     ym, yb = _yearly(nav, sim["days"]), _yearly(bench, sim["days"])
-    months = ", ".join(MONTH_NAMES[i - 1] for i in m["rebalance_months"])
     edit_url = f"https://github.com/{repo}/edit/main/portfolio.yaml" if repo else "portfolio.yaml"
 
     def kr(x):
         return f"{x:,.0f} kr".replace(",", " ")
 
+    def nok_price(x):
+        return (f"{x:,.2f}" if x < 100 else f"{x:,.0f}").replace(",", " ").replace(".", ",") + " kr" if x else "–"
+
     env = Environment(autoescape=True)
-    env.globals.update(fmt_date=fmt_date, pct=pct, kr=kr)
+    env.globals.update(fmt_date=fmt_date, pct=pct, kr=kr, nok_price=nok_price,
+                       weekday=lambda d: WEEKDAYS[d.weekday()],
+                       fmt_short=lambda d: f"{WEEKDAYS[d.weekday()][:3].lower()} {d.day}.{d.month}.")
     data = {"days": sim["days"], "a": [round(v) for v in sim["values"]],
             "b": [round(v) for v in sim["index_values"]], "c": contrib_series}
+    keep_n = int(od["n"] * m["buffer"])
     html = env.from_string(PAGE).render(
-        as_of=as_of, signal_today=is_rebalance_signal_day(today, m), next_reb=nxt,
-        days_left=(nxt - today).days, pf=pf, od=od, example=example, edit_url=edit_url, buffer=m["buffer"],
-        top=cands[:20], n_now=n_now, example_value=example_value, saving=m["monthly_saving"],
+        as_of=as_of, next_reb=pdates["signal"], trade_day=pdates["trade"], prep_day=pdates["prep"],
+        trade_now=pdates["trade_now"], days_left=(pdates["trade"] - today).days,
+        od=od, example=example, holdings=holdings, cand=cand, names=names, edit_url=edit_url,
+        need_from_fund=need_from_fund, keep_n=keep_n, top=cands[:max(20, keep_n + 4)],
+        min_pos=m["min_position"], saving=m["monthly_saving"], window=cfg["ranking_window_days"],
         sim=sim, irr_model=xirr(sim["flows"]),
         irr_index=xirr(sim["flows"][:-1] + [(sim["days"][-1], sim["index_values"][-1])]),
         contrib=contrib, n_buys=sum(t["action"] == "buy" for t in sim["log"]),
         n_sells=sum(t["action"] == "sell" for t in sim["log"]),
         yearly=[(y, ym[y], yb[y]) for y in ym], mdd_model=_mdd(nav), mdd_index=_mdd(bench),
-        m=m, months=months, names=names, data_json=Markup(json.dumps(data)))
-    out = Path(cfg["reports_dir"]) / "modell.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html, encoding="utf-8")
-    return {"path": out, "orders": od, "signal_today": is_rebalance_signal_day(today, m),
-            "next": nxt, "top": cands[:10]}
+        m=m, months=", ".join(MONTH_NAMES[i - 1] for i in m["rebalance_months"]),
+        data_json=Markup(json.dumps(data)))
+    out_dir = Path(cfg["reports_dir"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("index.html", "modell.html"):
+        (out_dir / name).write_text(html, encoding="utf-8")
+    return {"path": out_dir / "index.html", "orders": od, "example": example, "dates": pdates,
+            "need_from_fund": need_from_fund, "top": cands[:10],
+            "signal_today": is_rebalance_signal_day(today, m)}
