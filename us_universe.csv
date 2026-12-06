@@ -1,0 +1,1502 @@
+ticker,name,index,yahoo
+MMM,3M,SP500,MMM
+AOS,A. O. Smith,SP500,AOS
+ABT,Abbott Laboratories,SP500,ABT
+ABBV,AbbVie,SP500,ABBV
+ACN,Accenture,SP500,ACN
+ADBE,Adobe Inc.,SP500,ADBE
+AMD,Advanced Micro Devices,SP500,AMD
+AES,AES Corporation,SP500,AES
+AFL,Aflac,SP500,AFL
+A,Agilent Technologies,SP500,A
+APD,Air Products,SP500,APD
+ABNB,Airbnb,SP500,ABNB
+AKAM,Akamai Technologies,SP500,AKAM
+ALB,Albemarle Corporation,SP500,ALB
+ARE,Alexandria Real Estate Equities,SP500,ARE
+ALGN,Align Technology,SP500,ALGN
+ALLE,Allegion,SP500,ALLE
+LNT,Alliant Energy,SP500,LNT
+ALL,Allstate,SP500,ALL
+GOOGL,Alphabet Inc. (Class A),SP500,GOOGL
+GOOG,Alphabet Inc. (Class C),SP500,GOOG
+MO,Altria,SP500,MO
+AMZN,Amazon,SP500,AMZN
+AMCR,Amcor,SP500,AMCR
+AEE,Ameren,SP500,AEE
+AEP,American Electric Power,SP500,AEP
+AXP,American Express,SP500,AXP
+AIG,American International Group,SP500,AIG
+AMT,American Tower,SP500,AMT
+AWK,American Water Works,SP500,AWK
+AMP,Ameriprise Financial,SP500,AMP
+AME,Ametek,SP500,AME
+AMGN,Amgen,SP500,AMGN
+APH,Amphenol,SP500,APH
+ADI,Analog Devices,SP500,ADI
+AON,Aon plc,SP500,AON
+APA,APA Corporation,SP500,APA
+APO,Apollo Global Management,SP500,APO
+AAPL,Apple Inc.,SP500,AAPL
+AMAT,Applied Materials,SP500,AMAT
+APP,AppLovin,SP500,APP
+APTV,Aptiv,SP500,APTV
+ACGL,Arch Capital Group,SP500,ACGL
+ADM,Archer Daniels Midland,SP500,ADM
+ARES,Ares Management,SP500,ARES
+ANET,Arista Networks,SP500,ANET
+AJG,Arthur J. Gallagher & Co.,SP500,AJG
+AIZ,Assurant,SP500,AIZ
+T,AT&T,SP500,T
+ATO,Atmos Energy,SP500,ATO
+ADSK,Autodesk,SP500,ADSK
+ADP,Automatic Data Processing,SP500,ADP
+AZO,AutoZone,SP500,AZO
+AVY,Avery Dennison,SP500,AVY
+AXON,Axon Enterprise,SP500,AXON
+BKR,Baker Hughes,SP500,BKR
+BALL,Ball Corporation,SP500,BALL
+BAC,Bank of America,SP500,BAC
+BAX,Baxter International,SP500,BAX
+BDX,Becton Dickinson,SP500,BDX
+BRK.B,Berkshire Hathaway,SP500,BRK-B
+BBY,Best Buy,SP500,BBY
+TECH,Bio-Techne,SP500,TECH
+BIIB,Biogen,SP500,BIIB
+BLK,BlackRock,SP500,BLK
+BX,Blackstone Inc.,SP500,BX
+XYZ,"Block, Inc.",SP500,XYZ
+BE,Bloom Energy,SP500,BE
+BNY,BNY Mellon,SP500,BNY
+BA,Boeing,SP500,BA
+BKNG,Booking Holdings,SP500,BKNG
+BSX,Boston Scientific,SP500,BSX
+BMY,Bristol Myers Squibb,SP500,BMY
+AVGO,Broadcom,SP500,AVGO
+BR,Broadridge Financial Solutions,SP500,BR
+BRO,Brown & Brown,SP500,BRO
+BF.B,Brown–Forman,SP500,BF-B
+BG,Bunge Global,SP500,BG
+BXP,"BXP, Inc.",SP500,BXP
+CHRW,C.H. Robinson,SP500,CHRW
+CDNS,Cadence Design Systems,SP500,CDNS
+CPT,Camden Property Trust,SP500,CPT
+COF,Capital One,SP500,COF
+CAH,Cardinal Health,SP500,CAH
+CCL,Carnival Corporation,SP500,CCL
+CARR,Carrier Global,SP500,CARR
+CVNA,Carvana,SP500,CVNA
+CASY,Casey's,SP500,CASY
+CAT,Caterpillar Inc.,SP500,CAT
+CBOE,Cboe Global Markets,SP500,CBOE
+CBRE,CBRE Group,SP500,CBRE
+CDW,CDW Corporation,SP500,CDW
+COR,Cencora,SP500,COR
+CNC,Centene Corporation,SP500,CNC
+CNP,CenterPoint Energy,SP500,CNP
+CF,CF Industries,SP500,CF
+CRL,Charles River Laboratories,SP500,CRL
+SCHW,Charles Schwab Corporation,SP500,SCHW
+CHTR,Charter Communications,SP500,CHTR
+CVX,Chevron Corporation,SP500,CVX
+CMG,Chipotle Mexican Grill,SP500,CMG
+CB,Chubb Limited,SP500,CB
+CHD,Church & Dwight,SP500,CHD
+CIEN,Ciena,SP500,CIEN
+CI,Cigna,SP500,CI
+CINF,Cincinnati Financial,SP500,CINF
+CTAS,Cintas,SP500,CTAS
+CSCO,Cisco,SP500,CSCO
+C,Citigroup,SP500,C
+CFG,Citizens Financial Group,SP500,CFG
+CLX,Clorox,SP500,CLX
+CME,CME Group,SP500,CME
+CMS,CMS Energy,SP500,CMS
+KO,Coca-Cola Company (The),SP500,KO
+CTSH,Cognizant,SP500,CTSH
+COHR,Coherent Corp.,SP500,COHR
+COIN,Coinbase,SP500,COIN
+CL,Colgate-Palmolive,SP500,CL
+CMCSA,Comcast,SP500,CMCSA
+FIX,Comfort Systems USA,SP500,FIX
+COP,ConocoPhillips,SP500,COP
+ED,Consolidated Edison,SP500,ED
+STZ,Constellation Brands,SP500,STZ
+CEG,Constellation Energy,SP500,CEG
+COO,Cooper Companies (The),SP500,COO
+CPRT,Copart,SP500,CPRT
+GLW,Corning Inc.,SP500,GLW
+CPAY,Corpay,SP500,CPAY
+CSGP,CoStar Group,SP500,CSGP
+COST,Costco,SP500,COST
+CRH,CRH plc,SP500,CRH
+CRWD,CrowdStrike,SP500,CRWD
+CCI,Crown Castle,SP500,CCI
+CSX,CSX Corporation,SP500,CSX
+CMI,Cummins,SP500,CMI
+CVS,CVS Health,SP500,CVS
+DHR,Danaher Corporation,SP500,DHR
+DRI,Darden Restaurants,SP500,DRI
+DDOG,Datadog,SP500,DDOG
+DVA,DaVita,SP500,DVA
+DECK,Deckers Brands,SP500,DECK
+DE,Deere & Company,SP500,DE
+DELL,Dell Technologies,SP500,DELL
+DAL,Delta Air Lines,SP500,DAL
+DVN,Devon Energy,SP500,DVN
+DXCM,Dexcom,SP500,DXCM
+FANG,Diamondback Energy,SP500,FANG
+DLR,Digital Realty,SP500,DLR
+DG,Dollar General,SP500,DG
+DLTR,Dollar Tree,SP500,DLTR
+D,Dominion Energy,SP500,D
+DPZ,Domino's,SP500,DPZ
+DASH,DoorDash,SP500,DASH
+DOV,Dover Corporation,SP500,DOV
+DOW,Dow Inc.,SP500,DOW
+DHI,D. R. Horton,SP500,DHI
+DTE,DTE Energy,SP500,DTE
+DUK,Duke Energy,SP500,DUK
+DD,DuPont,SP500,DD
+ETN,Eaton Corporation,SP500,ETN
+EBAY,eBay Inc.,SP500,EBAY
+ECHO,EchoStar,SP500,ECHO
+ECL,Ecolab,SP500,ECL
+EIX,Edison International,SP500,EIX
+EW,Edwards Lifesciences,SP500,EW
+ELV,Elevance Health,SP500,ELV
+EME,Emcor,SP500,EME
+EMR,Emerson Electric,SP500,EMR
+ETR,Entergy,SP500,ETR
+EOG,EOG Resources,SP500,EOG
+EQT,EQT Corporation,SP500,EQT
+EFX,Equifax,SP500,EFX
+EQIX,Equinix,SP500,EQIX
+ERIE,Erie Indemnity,SP500,ERIE
+ESS,Essex Property Trust,SP500,ESS
+EL,Estée Lauder Companies (The),SP500,EL
+EG,Everest Group,SP500,EG
+EVRG,Evergy,SP500,EVRG
+P,Everpure,SP500,P
+ES,Eversource Energy,SP500,ES
+EXC,Exelon,SP500,EXC
+EXE,Expand Energy,SP500,EXE
+EXPE,Expedia Group,SP500,EXPE
+EXPD,Expeditors International,SP500,EXPD
+EXR,Extra Space Storage,SP500,EXR
+XOM,ExxonMobil,SP500,XOM
+FFIV,"F5, Inc.",SP500,FFIV
+FDS,FactSet,SP500,FDS
+FICO,Fair Isaac,SP500,FICO
+FAST,Fastenal,SP500,FAST
+FRT,Federal Realty Investment Trust,SP500,FRT
+FDX,FedEx,SP500,FDX
+FDXF,FedEx Freight,SP500,FDXF
+FERG,Ferguson Enterprises,SP500,FERG
+FIS,Fidelity National Information Services,SP500,FIS
+FITB,Fifth Third Bancorp,SP500,FITB
+FSLR,First Solar,SP500,FSLR
+FE,FirstEnergy,SP500,FE
+FISV,Fiserv,SP500,FISV
+FLEX,Flex Ltd.,SP500,FLEX
+F,Ford Motor Company,SP500,F
+FTNT,Fortinet,SP500,FTNT
+FTV,Fortive,SP500,FTV
+FOXA,Fox Corporation (Class A),SP500,FOXA
+FOX,Fox Corporation (Class B),SP500,FOX
+BEN,Franklin Resources,SP500,BEN
+FCX,Freeport-McMoRan,SP500,FCX
+GRMN,Garmin,SP500,GRMN
+IT,Gartner,SP500,IT
+GE,GE Aerospace,SP500,GE
+GEHC,GE HealthCare,SP500,GEHC
+GEV,GE Vernova,SP500,GEV
+GEN,Gen Digital,SP500,GEN
+GNRC,Generac,SP500,GNRC
+GD,General Dynamics,SP500,GD
+GIS,General Mills,SP500,GIS
+GM,General Motors,SP500,GM
+GPC,Genuine Parts Company,SP500,GPC
+GILD,Gilead Sciences,SP500,GILD
+GPN,Global Payments,SP500,GPN
+GL,Globe Life,SP500,GL
+GDDY,GoDaddy,SP500,GDDY
+GS,Goldman Sachs,SP500,GS
+HAL,Halliburton,SP500,HAL
+HIG,Hartford (The),SP500,HIG
+HAS,Hasbro,SP500,HAS
+HCA,HCA Healthcare,SP500,HCA
+DOC,Healthpeak Properties,SP500,DOC
+HSIC,Henry Schein,SP500,HSIC
+HSY,Hershey Company (The),SP500,HSY
+HPE,Hewlett Packard Enterprise,SP500,HPE
+HLT,Hilton Worldwide,SP500,HLT
+HD,Home Depot (The),SP500,HD
+HONA,Honeywell Aerospace,SP500,HONA
+HON,Honeywell Technologies,SP500,HON
+HRL,Hormel Foods,SP500,HRL
+HST,Host Hotels & Resorts,SP500,HST
+HWM,Howmet Aerospace,SP500,HWM
+HPQ,HP Inc.,SP500,HPQ
+HUBB,Hubbell Incorporated,SP500,HUBB
+HUM,Humana,SP500,HUM
+HBAN,Huntington Bancshares,SP500,HBAN
+HII,Huntington Ingalls Industries,SP500,HII
+IBM,IBM,SP500,IBM
+IEX,IDEX Corporation,SP500,IEX
+IDXX,Idexx Laboratories,SP500,IDXX
+ITW,Illinois Tool Works,SP500,ITW
+ILMN,"Illumina, Inc.",SP500,ILMN
+INCY,Incyte,SP500,INCY
+IR,Ingersoll Rand,SP500,IR
+PODD,Insulet Corporation,SP500,PODD
+INTC,Intel,SP500,INTC
+IBKR,Interactive Brokers,SP500,IBKR
+ICE,Intercontinental Exchange,SP500,ICE
+IFF,International Flavors & Fragrances,SP500,IFF
+IP,International Paper,SP500,IP
+INTU,Intuit,SP500,INTU
+ISRG,Intuitive Surgical,SP500,ISRG
+IVZ,Invesco,SP500,IVZ
+INVH,Invitation Homes,SP500,INVH
+IQV,IQVIA,SP500,IQV
+IRM,Iron Mountain,SP500,IRM
+JBHT,J.B. Hunt,SP500,JBHT
+JBL,Jabil,SP500,JBL
+JKHY,Jack Henry & Associates,SP500,JKHY
+J,Jacobs Solutions,SP500,J
+JNJ,Johnson & Johnson,SP500,JNJ
+JCI,Johnson Controls,SP500,JCI
+JPM,JPMorgan Chase,SP500,JPM
+KDP,Keurig Dr Pepper,SP500,KDP
+KEY,KeyCorp,SP500,KEY
+KEYS,Keysight Technologies,SP500,KEYS
+KMB,Kimberly-Clark,SP500,KMB
+KIM,Kimco Realty,SP500,KIM
+KMI,Kinder Morgan,SP500,KMI
+KKR,KKR & Co.,SP500,KKR
+KLAC,KLA Corporation,SP500,KLAC
+KHC,Kraft Heinz,SP500,KHC
+KR,Kroger,SP500,KR
+LHX,L3Harris,SP500,LHX
+LH,Labcorp,SP500,LH
+LRCX,Lam Research,SP500,LRCX
+LVS,Las Vegas Sands,SP500,LVS
+LDOS,Leidos,SP500,LDOS
+LEN,Lennar,SP500,LEN
+LII,Lennox International,SP500,LII
+LLY,Lilly (Eli),SP500,LLY
+LIN,Linde plc,SP500,LIN
+LYV,Live Nation Entertainment,SP500,LYV
+LMT,Lockheed Martin,SP500,LMT
+L,Loews Corporation,SP500,L
+LOW,Lowe's,SP500,LOW
+LULU,Lululemon Athletica,SP500,LULU
+LITE,Lumentum,SP500,LITE
+LYB,LyondellBasell,SP500,LYB
+MTB,M&T Bank,SP500,MTB
+MPC,Marathon Petroleum,SP500,MPC
+MAR,Marriott International,SP500,MAR
+MRSH,Marsh McLennan,SP500,MRSH
+MLM,Martin Marietta Materials,SP500,MLM
+MRVL,Marvell Technology,SP500,MRVL
+MAS,Masco,SP500,MAS
+MA,Mastercard,SP500,MA
+MKC,McCormick & Company,SP500,MKC
+MCD,McDonald's,SP500,MCD
+MCK,McKesson,SP500,MCK
+MDT,Medtronic,SP500,MDT
+MRK,Merck & Co.,SP500,MRK
+META,Meta Platforms,SP500,META
+MET,MetLife,SP500,MET
+MTD,Mettler Toledo,SP500,MTD
+MGM,MGM Resorts,SP500,MGM
+MCHP,Microchip Technology,SP500,MCHP
+MU,Micron Technology,SP500,MU
+MSFT,Microsoft,SP500,MSFT
+MAA,Mid-America Apartment Communities,SP500,MAA
+MRNA,Moderna,SP500,MRNA
+MDLZ,Mondelez International,SP500,MDLZ
+MPWR,Monolithic Power Systems,SP500,MPWR
+MNST,Monster Beverage,SP500,MNST
+MCO,Moody's Corporation,SP500,MCO
+MS,Morgan Stanley,SP500,MS
+MOS,Mosaic Company (The),SP500,MOS
+MSI,Motorola Solutions,SP500,MSI
+MSCI,MSCI,SP500,MSCI
+NDAQ,"Nasdaq, Inc.",SP500,NDAQ
+NTAP,NetApp,SP500,NTAP
+NFLX,Netflix,SP500,NFLX
+NEM,Newmont,SP500,NEM
+NWSA,News Corp (Class A),SP500,NWSA
+NWS,News Corp (Class B),SP500,NWS
+NEE,NextEra Energy,SP500,NEE
+NKE,"Nike, Inc.",SP500,NKE
+NI,NiSource,SP500,NI
+NDSN,Nordson Corporation,SP500,NDSN
+NSC,Norfolk Southern,SP500,NSC
+NTRS,Northern Trust,SP500,NTRS
+NOC,Northrop Grumman,SP500,NOC
+NCLH,Norwegian Cruise Line Holdings,SP500,NCLH
+NRG,NRG Energy,SP500,NRG
+NUE,Nucor,SP500,NUE
+NVDA,Nvidia,SP500,NVDA
+NVR,"NVR, Inc.",SP500,NVR
+NXPI,NXP Semiconductors,SP500,NXPI
+ORLY,O'Reilly Automotive,SP500,ORLY
+OXY,Occidental Petroleum,SP500,OXY
+OKTA,"Okta, Inc.",SP500,OKTA
+ODFL,Old Dominion,SP500,ODFL
+OMC,Omnicom Group,SP500,OMC
+ON,ON Semiconductor,SP500,ON
+OKE,Oneok,SP500,OKE
+ORCL,Oracle Corporation,SP500,ORCL
+OTIS,Otis Worldwide,SP500,OTIS
+PCAR,Paccar,SP500,PCAR
+PKG,Packaging Corporation of America,SP500,PKG
+PLTR,Palantir Technologies,SP500,PLTR
+PANW,Palo Alto Networks,SP500,PANW
+PH,Parker Hannifin,SP500,PH
+PAYX,Paychex,SP500,PAYX
+PYPL,PayPal,SP500,PYPL
+PNR,Pentair,SP500,PNR
+PEP,PepsiCo,SP500,PEP
+PFE,Pfizer,SP500,PFE
+PCG,PG&E Corporation,SP500,PCG
+PM,Philip Morris International,SP500,PM
+PSX,Phillips 66,SP500,PSX
+PNW,Pinnacle West Capital,SP500,PNW
+PNC,PNC Financial Services,SP500,PNC
+PPG,PPG Industries,SP500,PPG
+PPL,PPL Corporation,SP500,PPL
+PFG,Principal Financial Group,SP500,PFG
+PG,Procter & Gamble,SP500,PG
+PGR,Progressive Corporation,SP500,PGR
+PLD,Prologis,SP500,PLD
+PRU,Prudential Financial,SP500,PRU
+PTC,PTC Inc.,SP500,PTC
+PEG,Public Service Enterprise Group,SP500,PEG
+PSA,Public Storage,SP500,PSA
+PHM,PulteGroup,SP500,PHM
+Q,Qnity Electronics,SP500,Q
+QCOM,Qualcomm,SP500,QCOM
+PWR,Quanta Services,SP500,PWR
+DGX,Quest Diagnostics,SP500,DGX
+RL,Ralph Lauren Corporation,SP500,RL
+RJF,Raymond James Financial,SP500,RJF
+RDDT,Reddit,SP500,RDDT
+O,Realty Income,SP500,O
+REG,Regency Centers,SP500,REG
+REGN,Regeneron Pharmaceuticals,SP500,REGN
+RF,Regions Financial Corporation,SP500,RF
+RSG,Republic Services,SP500,RSG
+RMD,ResMed,SP500,RMD
+RVTY,Revvity,SP500,RVTY
+HOOD,Robinhood Markets,SP500,HOOD
+ROK,Rockwell Automation,SP500,ROK
+ROL,"Rollins, Inc.",SP500,ROL
+ROP,Roper Technologies,SP500,ROP
+ROST,Ross Stores,SP500,ROST
+RCL,Royal Caribbean Group,SP500,RCL
+RTX,RTX Corporation,SP500,RTX
+SPGI,S&P Global,SP500,SPGI
+CRM,Salesforce,SP500,CRM
+SNDK,Sandisk,SP500,SNDK
+SBAC,SBA Communications,SP500,SBAC
+SLB,Schlumberger,SP500,SLB
+STX,Seagate Technology,SP500,STX
+SRE,Sempra,SP500,SRE
+NOW,ServiceNow,SP500,NOW
+SHW,Sherwin-Williams,SP500,SHW
+SPG,Simon Property Group,SP500,SPG
+SKYD,Skydance,SP500,SKYD
+SWKS,Skyworks Solutions,SP500,SWKS
+SJM,J.M. Smucker Company (The),SP500,SJM
+SW,Smurfit Westrock,SP500,SW
+SNA,Snap-on,SP500,SNA
+SOLV,Solventum,SP500,SOLV
+SO,Southern Company,SP500,SO
+LUV,Southwest Airlines,SP500,LUV
+SWK,Stanley Black & Decker,SP500,SWK
+SBUX,Starbucks,SP500,SBUX
+STT,State Street Corporation,SP500,STT
+STLD,Steel Dynamics,SP500,STLD
+STE,Steris,SP500,STE
+SYK,Stryker Corporation,SP500,SYK
+SMCI,Supermicro,SP500,SMCI
+SYF,Synchrony Financial,SP500,SYF
+SNPS,Synopsys,SP500,SNPS
+SYY,Sysco,SP500,SYY
+TMUS,T-Mobile US,SP500,TMUS
+TROW,T. Rowe Price,SP500,TROW
+TTWO,Take-Two Interactive,SP500,TTWO
+TPR,"Tapestry, Inc.",SP500,TPR
+TRGP,Targa Resources,SP500,TRGP
+TGT,Target Corporation,SP500,TGT
+TEL,TE Connectivity,SP500,TEL
+TDY,Teledyne Technologies,SP500,TDY
+TER,Teradyne,SP500,TER
+TSLA,"Tesla, Inc.",SP500,TSLA
+TXN,Texas Instruments,SP500,TXN
+TPL,Texas Pacific Land Corporation,SP500,TPL
+TXT,Textron,SP500,TXT
+TMO,Thermo Fisher Scientific,SP500,TMO
+TJX,TJX Companies,SP500,TJX
+TKO,TKO Group Holdings,SP500,TKO
+TSCO,Tractor Supply,SP500,TSCO
+TT,Trane Technologies,SP500,TT
+TDG,TransDigm Group,SP500,TDG
+TRV,Travelers Companies (The),SP500,TRV
+TRMB,Trimble Inc.,SP500,TRMB
+TFC,Truist Financial,SP500,TFC
+TWLO,Twilio,SP500,TWLO
+TYL,Tyler Technologies,SP500,TYL
+TSN,Tyson Foods,SP500,TSN
+USB,U.S. Bancorp,SP500,USB
+UBER,Uber,SP500,UBER
+UDR,"UDR, Inc.",SP500,UDR
+ULTA,Ulta Beauty,SP500,ULTA
+UNP,Union Pacific Corporation,SP500,UNP
+UAL,United Airlines Holdings,SP500,UAL
+UPS,United Parcel Service,SP500,UPS
+URI,United Rentals,SP500,URI
+UNH,UnitedHealth Group,SP500,UNH
+UHS,Universal Health Services,SP500,UHS
+VLO,Valero Energy,SP500,VLO
+VEEV,Veeva Systems,SP500,VEEV
+VTR,Ventas,SP500,VTR
+VLTO,Veralto,SP500,VLTO
+VRSN,Verisign,SP500,VRSN
+VRSK,Verisk Analytics,SP500,VRSK
+VZ,Verizon,SP500,VZ
+VRTX,Vertex Pharmaceuticals,SP500,VRTX
+VRT,Vertiv,SP500,VRT
+VTRS,Viatris,SP500,VTRS
+VICI,Vici Properties,SP500,VICI
+V,Visa Inc.,SP500,V
+VST,Vistra Corp.,SP500,VST
+VMRK,Vivmark Residential,SP500,VMRK
+VMC,Vulcan Materials Company,SP500,VMC
+VYLR,Vylor,SP500,VYLR
+WRB,W. R. Berkley Corporation,SP500,WRB
+GWW,W. W. Grainger,SP500,GWW
+WAB,Wabtec,SP500,WAB
+WMT,Walmart,SP500,WMT
+DIS,Walt Disney Company (The),SP500,DIS
+WM,Waste Management,SP500,WM
+WAT,Waters Corporation,SP500,WAT
+WEC,WEC Energy Group,SP500,WEC
+WFC,Wells Fargo,SP500,WFC
+WELL,Welltower,SP500,WELL
+WST,West Pharmaceutical Services,SP500,WST
+WDC,Western Digital,SP500,WDC
+WY,Weyerhaeuser,SP500,WY
+WSM,"Williams-Sonoma, Inc.",SP500,WSM
+WMB,Williams Companies,SP500,WMB
+WTW,Willis Towers Watson,SP500,WTW
+WDAY,"Workday, Inc.",SP500,WDAY
+WYNN,Wynn Resorts,SP500,WYNN
+XEL,Xcel Energy,SP500,XEL
+XYL,Xylem Inc.,SP500,XYL
+YUM,Yum! Brands,SP500,YUM
+ZBRA,Zebra Technologies,SP500,ZBRA
+ZBH,Zimmer Biomet,SP500,ZBH
+ZTS,Zoetis,SP500,ZTS
+AA,Alcoa,SP400,AA
+AAL,American Airlines Group,SP400,AAL
+AAON,AAON,SP400,AAON
+ACI,Albertsons,SP400,ACI
+ACM,AECOM,SP400,ACM
+ADC,Agree Realty,SP400,ADC
+AEIS,Advanced Energy,SP400,AEIS
+AFG,American Financial Group,SP400,AFG
+AGCO,AGCO,SP400,AGCO
+AGNC,AGNC Investment,SP400,AGNC
+AHR,American Healthcare REIT,SP400,AHR
+AIT,Applied Industrial Technologies,SP400,AIT
+ALGM,Allegro MicroSystems,SP400,ALGM
+ALK,Alaska Air Group,SP400,ALK
+ALLY,Ally Financial,SP400,ALLY
+ALSN,Allison Transmission,SP400,ALSN
+ALV,Autoliv,SP400,ALV
+AM,Antero Midstream,SP400,AM
+AMG,Affiliated Managers Group,SP400,AMG
+AMH,American Homes 4 Rent,SP400,AMH
+AMKR,Amkor Technology,SP400,AMKR
+AN,AutoNation,SP400,AN
+ANF,Abercrombie & Fitch,SP400,ANF
+APG,APi Group,SP400,APG
+APPF,AppFolio,SP400,APPF
+AR,Antero Resources,SP400,AR
+ARMK,Aramark,SP400,ARMK
+ARW,Arrow Electronics,SP400,ARW
+ARWR,Arrowhead Pharmaceuticals,SP400,ARWR
+ASB,Associated Bank,SP400,ASB
+ASH,Ashland Inc.[2],SP400,ASH
+ATI,ATI Inc.,SP400,ATI
+ATR,AptarGroup,SP400,ATR
+AVAV,AeroVironment,SP400,AVAV
+AVNT,Avient,SP400,AVNT
+AVT,Avnet,SP400,AVT
+AVTR,Avantor,SP400,AVTR
+AXTA,Axalta,SP400,AXTA
+AYI,Acuity Inc.[3],SP400,AYI
+BAH,Booz Allen Hamilton,SP400,BAH
+BBWI,"Bath & Body Works, Inc.",SP400,BBWI
+BC,Brunswick,SP400,BC
+BCO,Brink's,SP400,BCO
+BDC,Belden Inc.,SP400,BDC
+BHF,Brighthouse Financial,SP400,BHF
+BILL,Bill Holdings,SP400,BILL
+BIO,Bio-Rad Laboratories,SP400,BIO
+BJ,BJ's Wholesale Club,SP400,BJ
+BMRN,BioMarin Pharmaceutical,SP400,BMRN
+BRKR,Bruker,SP400,BRKR
+BROS,Dutch Bros Inc.,SP400,BROS
+BRX,Brixmor Property Group,SP400,BRX
+BSY,Bentley Systems,SP400,BSY
+BTSG,BrightSpring Health Services,SP400,BTSG
+BURL,Burlington Stores,SP400,BURL
+BWA,BorgWarner,SP400,BWA
+BWXT,BWX Technologies,SP400,BWXT
+BYD,Boyd Gaming,SP400,BYD
+CACI,CACI International,SP400,CACI
+CAR,Avis Budget Group,SP400,CAR
+CART,Maplebear Inc.,SP400,CART
+CAVA,Cava Group,SP400,CAVA
+CBSH,Commerce Bancshares,SP400,CBSH
+CBT,Cabot Corp,SP400,CBT
+CCK,Crown Holdings,SP400,CCK
+CDE,Coeur Mining,SP400,CDE
+CDP,COPT Defense Properties,SP400,CDP
+CELH,Celsius Holdings,SP400,CELH
+CFR,Frost Bank,SP400,CFR
+CG,Carlyle Group (The),SP400,CG
+CGNX,Cognex,SP400,CGNX
+CHDN,Churchill Downs Inc.,SP400,CHDN
+CHE,Chemed Corp.,SP400,CHE
+CHH,Choice Hotels,SP400,CHH
+CHRD,Chord Energy,SP400,CHRD
+CHWY,Chewy,SP400,CHWY
+CHYM,Chime Financial,SP400,CHYM
+CLF,Cleveland-Cliffs,SP400,CLF
+CLH,Clean Harbors,SP400,CLH
+CMC,Commercial Metals,SP400,CMC
+CNH,CNH Industrial,SP400,CNH
+CNM,Core & Main,SP400,CNM
+CNO,CNO Financial Group,SP400,CNO
+CNX,CNX Resources,SP400,CNX
+COKE,Coca-Cola Consolidated,SP400,COKE
+COLB,Columbia Banking System,SP400,COLB
+COLM,Columbia Sportswear,SP400,COLM
+CORT,Corcept Therapeutics,SP400,CORT
+CR,Crane,SP400,CR
+CRBG,Corebridge Financial,SP400,CRBG
+CROX,Crocs,SP400,CROX
+CRS,Carpenter Technology,SP400,CRS
+CRUS,Cirrus Logic,SP400,CRUS
+CSL,Carlisle Companies,SP400,CSL
+CTRE,CareTrust REIT,SP400,CTRE
+CTVA,Corteva,SP400,CTVA
+CUBE,CubeSmart,SP400,CUBE
+CUZ,Cousins Properties,SP400,CUZ
+CVLT,CommVault Systems,SP400,CVLT
+CW,Curtiss-Wright,SP400,CW
+CXT,Crane NXT,SP400,CXT
+CYTK,Cytokinetics,SP400,CYTK
+DAR,Darling Ingredients,SP400,DAR
+DBX,Dropbox,SP400,DBX
+DCI,Donaldson Company,SP400,DCI
+DINO,HF Sinclair,SP400,DINO
+DKS,Dick's Sporting Goods,SP400,DKS
+DLB,Dolby,SP400,DLB
+DOCN,DigitalOcean,SP400,DOCN
+DOCS,Doximity,SP400,DOCS
+DOCU,Docusign,SP400,DOCU
+DT,Dynatrace,SP400,DT
+DTM,DT Midstream,SP400,DTM
+DUOL,Duolingo,SP400,DUOL
+DY,Dycom Industries,SP400,DY
+EAT,Brinker International,SP400,EAT
+EEFT,Euronet Worldwide,SP400,EEFT
+EGP,EastGroup Properties,SP400,EGP
+EHC,Encompass Health,SP400,EHC
+ELAN,Elanco,SP400,ELAN
+ELF,e.l.f. Beauty,SP400,ELF
+ELS,Equity Lifestyle Properties,SP400,ELS
+ENS,EnerSys,SP400,ENS
+ENSG,Ensign Group,SP400,ENSG
+ENTG,Entegris,SP400,ENTG
+EPR,EPR Properties,SP400,EPR
+EQH,Equitable Holdings,SP400,EQH
+ESAB,ESAB,SP400,ESAB
+ESNT,Essent Group Ltd.,SP400,ESNT
+EVR,Evercore,SP400,EVR
+EWBC,East West Bancorp,SP400,EWBC
+EXEL,Exelixis,SP400,EXEL
+EXLS,EXL Service,SP400,EXLS
+EXP,Eagle Materials,SP400,EXP
+EXPO,"Exponent, Inc.",SP400,EXPO
+FAF,First American Financial Corporation,SP400,FAF
+FBIN,Fortune Brands Innovations,SP400,FBIN
+FCFS,FirstCash,SP400,FCFS
+FCN,FTI Consulting,SP400,FCN
+FFIN,First Financial Bankshares,SP400,FFIN
+FHI,Federated Hermes,SP400,FHI
+FHN,First Horizon,SP400,FHN
+FIVE,Five Below,SP400,FIVE
+FLG,Flagstar Bank,SP400,FLG
+FLR,Fluor,SP400,FLR
+FLS,Flowserve,SP400,FLS
+FN,Fabrinet,SP400,FN
+FNB,FNB Corporation,SP400,FNB
+FND,Floor & Decor,SP400,FND
+FNF,Fidelity National Financial,SP400,FNF
+FORM,FormFactor,SP400,FORM
+FOUR,Shift4,SP400,FOUR
+FR,First Industrial Realty Trust,SP400,FR
+FTI,TechnipFMC,SP400,FTI
+G,Genpact,SP400,G
+GAP,Gap Inc.,SP400,GAP
+GATX,GATX,SP400,GATX
+GBCI,Glacier Bancorp,SP400,GBCI
+GEF,"Greif, Inc.",SP400,GEF
+GGG,Graco Inc.,SP400,GGG
+GHC,Graham Holdings,SP400,GHC
+GKOS,Glaukos,SP400,GKOS
+GLPI,Gaming and Leisure Properties,SP400,GLPI
+GME,GameStop,SP400,GME
+GMED,Globus Medical,SP400,GMED
+GNTX,Gentex,SP400,GNTX
+GPK,Graphic Packaging,SP400,GPK
+GWRE,Guidewire Software,SP400,GWRE
+GXO,GXO Logistics,SP400,GXO
+H,Hyatt,SP400,H
+HAE,Haemonetics,SP400,HAE
+HALO,Halozyme,SP400,HALO
+HGV,Hilton Grand Vacations,SP400,HGV
+HIMS,Hims & Hers Health,SP400,HIMS
+HL,Hecla Mining,SP400,HL
+HLI,Houlihan Lokey,SP400,HLI
+HLNE,Hamilton Lane,SP400,HLNE
+HOG,Harley-Davidson,SP400,HOG
+HOMB,Home BancShares,SP400,HOMB
+HQY,HealthEquity,SP400,HQY
+HR,Healthcare Realty Trust,SP400,HR
+HRB,H&R Block,SP400,HRB
+HUBS,HubSpot,SP400,HUBS
+HWC,Hancock Whitney,SP400,HWC
+HXL,Hexcel,SP400,HXL
+HZN,Bright Horizon Energy Corporation,SP400,HZN
+IBOC,Intl Bancshares Corp,SP400,IBOC
+IDA,Idacorp,SP400,IDA
+IDCC,InterDigital,SP400,IDCC
+IESC,IES Holdings,SP400,IESC
+INGR,Ingredion,SP400,INGR
+IPGP,IPG Photonics,SP400,IPGP
+IRT,Independence Realty Trust,SP400,IRT
+ITT,ITT Inc.,SP400,ITT
+JAZZ,Jazz Pharmaceuticals,SP400,JAZZ
+JEF,Jefferies,SP400,JEF
+JHX,James Hardie Industries,SP400,JHX
+JLL,Jones Lang LaSalle,SP400,JLL
+KBH,KB Home,SP400,KBH
+KBR,"KBR, Inc.",SP400,KBR
+KD,Kyndryl,SP400,KD
+KEX,Kirby Corporation,SP400,KEX
+KNF,Knife River Corporation,SP400,KNF
+KNSL,Kinsale Capital Group,SP400,KNSL
+KNX,Knight-Swift,SP400,KNX
+KRC,Kilroy Realty Corp,SP400,KRC
+KRG,Kite Realty Group Trust,SP400,KRG
+KRYS,Krystal Biotech,SP400,KRYS
+KTOS,Kratos Defense & Security Solutions,SP400,KTOS
+LAD,Lithia Motors,SP400,LAD
+LAMR,Lamar Advertising Company,SP400,LAMR
+LEA,Lear,SP400,LEA
+LECO,Lincoln Electric,SP400,LECO
+LFUS,Littelfuse,SP400,LFUS
+LIVN,LivaNova,SP400,LIVN
+LNTH,Lantheus Holdings,SP400,LNTH
+LOPE,Grand Canyon Education,SP400,LOPE
+LPX,Louisiana-Pacific,SP400,LPX
+LSCC,Lattice Semiconductor,SP400,LSCC
+LSTR,Landstar System,SP400,LSTR
+M,Macy's,SP400,M
+MANH,Manhattan Associates,SP400,MANH
+MAT,Mattel,SP400,MAT
+MEDP,Medpace,SP400,MEDP
+MIDD,Middleby,SP400,MIDD
+MKSI,MKS Inc.[18],SP400,MKSI
+MLI,Mueller Industries,SP400,MLI
+MMS,Maximus Inc.,SP400,MMS
+MOG.A,Moog Inc.,SP400,MOG-A
+MOH,Molina Healthcare,SP400,MOH
+MORN,"Morningstar, Inc.",SP400,MORN
+MP,MP Materials,SP400,MP
+MSA,MSA Safety,SP400,MSA
+MSM,MSC Industrial Direct,SP400,MSM
+MTDR,Matador Resources,SP400,MTDR
+MTG,MGIC Investment Corporation,SP400,MTG
+MTN,Vail Resorts,SP400,MTN
+MTSI,MACOM Technology Solutions,SP400,MTSI
+MTZ,MasTec,SP400,MTZ
+MUR,Murphy Oil,SP400,MUR
+MUSA,Murphy USA,SP400,MUSA
+MZTI,The Marzetti Company,SP400,MZTI
+NBIX,Neurocrine Biosciences,SP400,NBIX
+NEU,NewMarket Corporation,SP400,NEU
+NFG,National Fuel Gas,SP400,NFG
+NJR,New Jersey Resources,SP400,NJR
+NLY,Annaly Capital Management,SP400,NLY
+NNN,NNN Reit,SP400,NNN
+NOV,NOV Inc.,SP400,NOV
+NOVT,Novanta,SP400,NOVT
+NTNX,Nutanix,SP400,NTNX
+NVST,Envista Holdings,SP400,NVST
+NVT,nVent Electric plc,SP400,NVT
+NXST,Nexstar Media Group,SP400,NXST
+NXT,Nextpower,SP400,NXT
+NYT,New York Times Company,SP400,NYT
+OC,Owens Corning,SP400,OC
+OGE,OGE Energy,SP400,OGE
+OGS,One Gas,SP400,OGS
+OHI,Omega Healthcare Investors,SP400,OHI
+OLED,Universal Display,SP400,OLED
+OLLI,Ollie's Bargain Outlet,SP400,OLLI
+ONB,Old National Bank,SP400,ONB
+ONTO,Onto Innovation,SP400,ONTO
+OPCH,Option Care Health,SP400,OPCH
+ORA,Ormat Technologies,SP400,ORA
+ORI,Old Republic International,SP400,ORI
+OSK,Oshkosh,SP400,OSK
+OVV,Ovintiv,SP400,OVV
+OZK,Bank OZK,SP400,OZK
+PAG,Penske Automotive Group,SP400,PAG
+PATH,UiPath,SP400,PATH
+PAYC,"Paycom Software, Inc.",SP400,PAYC
+PB,Prosperity Bancshares,SP400,PB
+PBF,PBF Energy,SP400,PBF
+PCTY,Paylocity,SP400,PCTY
+PEGA,Pegasystems,SP400,PEGA
+PEN,"Penumbra, Inc.",SP400,PEN
+PFGC,Performance Food Group,SP400,PFGC
+PII,Polaris,SP400,PII
+PINS,Pinterest,SP400,PINS
+PK,Park Hotels & Resorts,SP400,PK
+PLNT,Planet Fitness,SP400,PLNT
+PNFP,Pinnacle Financial Partners,SP400,PNFP
+POR,Portland General Electric,SP400,POR
+POST,Post Holdings,SP400,POST
+PPC,Pilgrim's Pride,SP400,PPC
+PR,Permian Resources,SP400,PR
+PRI,Primerica,SP400,PRI
+PSN,Parsons Corporation,SP400,PSN
+PVH,PVH Corp.,SP400,PVH
+QLYS,Qualys,SP400,QLYS
+R,Ryder,SP400,R
+RBA,RB Global,SP400,RBA
+RBC,RBC Bearings,SP400,RBC
+REXR,Rexford Industrial Realty,SP400,REXR
+RGA,Reinsurance Group of America,SP400,RGA
+RGEN,Repligen,SP400,RGEN
+RGLD,Royal Gold,SP400,RGLD
+RH,RH,SP400,RH
+RIG,Transocean Ltd.,SP400,RIG
+RLI,RLI Corp.,SP400,RLI
+RMBS,Rambus,SP400,RMBS
+RNR,RenaissanceRe,SP400,RNR
+ROIV,Roivant Sciences,SP400,ROIV
+RPM,RPM International,SP400,RPM
+RRC,Range Resources,SP400,RRC
+RRX,Regal Rexnord,SP400,RRX
+RS,"Reliance, Inc.",SP400,RS
+RYAN,Ryan Specialty,SP400,RYAN
+RYN,Rayonier,SP400,RYN
+SAIA,Saia,SP400,SAIA
+SAIC,Science Applications Intl Corp,SP400,SAIC
+SANM,Sanmina Corporation,SP400,SANM
+SARO,StandardAero,SP400,SARO
+SBRA,Sabra Health Care REIT,SP400,SBRA
+SCI,Service Corp Intl,SP400,SCI
+SEIC,SEI Investments Company,SP400,SEIC
+SF,Stifel,SP400,SF
+SFM,Sprouts Farmers Market,SP400,SFM
+SGI,Somnigroup International,SP400,SGI
+SHC,Sotera Health,SP400,SHC
+SIGI,Selective Insurance Group,SP400,SIGI
+SIRI,SiriusXM,SP400,SIRI
+SITM,SiTime,SP400,SITM
+SLAB,Silicon Labs,SP400,SLAB
+SLGN,Silgan Holdings,SP400,SLGN
+SLM,SLM Corp,SP400,SLM
+SMG,Scotts Miracle-Gro Company,SP400,SMG
+SMTC,Semtech,SP400,SMTC
+SNX,TD Synnex,SP400,SNX
+SOLS,Solstice Advanced Materials,SP400,SOLS
+SON,Sonoco,SP400,SON
+SPXC,SPX Technologies,SP400,SPXC
+SR,Spire,SP400,SR
+SSB,South State Bank,SP400,SSB
+SSD,Simpson Manufacturing,SP400,SSD
+ST,Sensata Technologies,SP400,ST
+STAG,STAG Industrial,SP400,STAG
+STRL,Sterling Infrastructure,SP400,STRL
+STWD,Starwood Property Trust,SP400,STWD
+SUI,Sun Communities,SP400,SUI
+SWX,Southwest Gas Corp,SP400,SWX
+SYNA,Synaptics,SP400,SYNA
+TEX,Terex,SP400,TEX
+THC,Tenet Health,SP400,THC
+THG,Hanover Insurance,SP400,THG
+THO,Thor Industries,SP400,THO
+TKR,Timken,SP400,TKR
+TLN,Talen Energy,SP400,TLN
+TNL,Travel + Leisure Co.,SP400,TNL
+TOL,Toll Brothers,SP400,TOL
+TOST,"Toast, Inc.",SP400,TOST
+TREX,Trex,SP400,TREX
+TRU,TransUnion,SP400,TRU
+TTC,Toro,SP400,TTC
+TTEK,Tetra Tech,SP400,TTEK
+TTMI,TTM Technologies,SP400,TTMI
+TXCP[35],Texas Capital Bancshares,SP400,TXCP[35]
+TXNM,TXNM Energy,SP400,TXNM
+TXRH,Texas Roadhouse,SP400,TXRH
+UBSI,United Bankshares,SP400,UBSI
+UFPI,UFP Industries,SP400,UFPI
+UGI,UGI Corp,SP400,UGI
+ULS,UL Solutions,SP400,ULS
+UMBF,UMB Financial Corp.,SP400,UMBF
+UNM,Unum,SP400,UNM
+USFD,US Foods,SP400,USFD
+UTHR,United Therapeutics,SP400,UTHR
+VC,Visteon,SP400,VC
+VFC,VF Corporation,SP400,VFC
+VIAV,Viavi Solutions,SP400,VIAV
+VICR,Vicor Corporation,SP400,VICR
+VLY,Valley Bank,SP400,VLY
+VMI,Valmont Industries,SP400,VMI
+VNO,Vornado Realty Trust,SP400,VNO
+VNOM,Viper Energy,SP400,VNOM
+VNT,Vontier,SP400,VNT
+VOYA,Voya Financial,SP400,VOYA
+VVV,Valvoline,SP400,VVV
+WAL,Western Alliance Bancorporation,SP400,WAL
+WCC,WESCO International,SP400,WCC
+WEX,WEX Inc.,SP400,WEX
+WFRD,Weatherford International,SP400,WFRD
+WH,Wyndham Hotels & Resorts,SP400,WH
+WHR,Whirlpool Corporation,SP400,WHR
+WING,Wingstop,SP400,WING
+WLK,Westlake Corporation,SP400,WLK
+WMG,Warner Music Group,SP400,WMG
+WMS,Advanced Drainage Systems,SP400,WMS
+WPC,W. P. Carey,SP400,WPC
+WSO,Watsco,SP400,WSO
+WTFC,Wintrust Financial,SP400,WTFC
+WTRG,Essential Utilities,SP400,WTRG
+WTS,Watts Water Technologies,SP400,WTS
+WWD,"Woodward, Inc.",SP400,WWD
+XPO,"XPO, Inc.",SP400,XPO
+XRAY,Dentsply Sirona,SP400,XRAY
+YETI,Yeti Holdings,SP400,YETI
+ZION,Zions Bancorporation,SP400,ZION
+AAMI,Acadian Asset Management Inc.,SP600,AAMI
+AAP,"Advance Auto Parts, Inc.",SP600,AAP
+AAT,American Assets Trust,SP600,AAT
+ABCB,Ameris Bancorp,SP600,ABCB
+ABG,Asbury Automotive Group,SP600,ABG
+ABM,"ABM Industries, Inc.",SP600,ABM
+ABR,Arbor Realty Trust,SP600,ABR
+ACA,"Arcosa, Inc.",SP600,ACA
+ACAD,Acadia Pharmaceuticals,SP600,ACAD
+ACHC,Acadia Healthcare,SP600,ACHC
+ACIW,ACI Worldwide,SP600,ACIW
+ACLS,"Axcelis Technologies, Inc.",SP600,ACLS
+ACMR,"ACM Research, Inc.",SP600,ACMR
+ACT,"Enact Holdings, Inc.",SP600,ACT
+ADAM,"Adamas Trust, Inc.",SP600,ADAM
+ADEA,"Adeia, Inc.",SP600,ADEA
+ADIG,ADI Global Distribution,SP600,ADIG
+ADMA,"ADMA Biologics, Inc.",SP600,ADMA
+ADNT,Adient,SP600,ADNT
+ADT,ADT Inc.,SP600,ADT
+ADUS,Addus HomeCare Corp.,SP600,ADUS
+AEO,American Eagle Outfitters,SP600,AEO
+AESI,"Atlas Energy Solutions, Inc.",SP600,AESI
+AGNT,"eXp World Holdings, Inc.",SP600,AGNT
+AGO,Assured Guaranty Ltd.,SP600,AGO
+AGX,"Argan, Inc.",SP600,AGX
+AGYS,"Agilysys, Inc.",SP600,AGYS
+AHCO,AdaptHealth Corp.,SP600,AHCO
+AIN,Albany International Corp.,SP600,AIN
+AIR,AAR Corp.,SP600,AIR
+AKR,Acadia Realty Trust,SP600,AKR
+ALG,Alamo Group,SP600,ALG
+ALGT,Allegiant Travel Company,SP600,ALGT
+ALHC,"Alignment Healthcare, Inc.",SP600,ALHC
+ALKS,Alkermes plc,SP600,ALKS
+ALRM,"Alarm.Com, Inc.",SP600,ALRM
+AMN,"Amn Healthcare Services, Inc.",SP600,AMN
+AMPH,"Amphstar Pharmaceuticals, Inc.",SP600,AMPH
+AMR,"Alpha Metallurgical Resources, Inc.",SP600,AMR
+AMRX,Amneal Pharmaceuticals,SP600,AMRX
+AMSF,"Amerisafe, Inc.",SP600,AMSF
+AMTM,Amentum,SP600,AMTM
+ANDE,"The Andersons, Inc.",SP600,ANDE
+ANIP,"ANI Pharmaceuticals, Inc.",SP600,ANIP
+AORT,Artivion,SP600,AORT
+AOSL,"Alpha and Omega Semiconductor, Ltd.",SP600,AOSL
+APAM,"Artisan Partners Asset Management, Inc.",SP600,APAM
+APLE,"Apple Hospitality REIT, Inc.",SP600,APLE
+APOG,"Apogee Enterprises, Inc.",SP600,APOG
+ARCB,ArcBest Corp.,SP600,ARCB
+ARLO,Arlo Technologies,SP600,ARLO
+AROC,"Archrock, Inc.",SP600,AROC
+ARR,Armour Residential REIT,SP600,ARR
+ASO,Academy Sports + Outdoors,SP600,ASO
+ASTE,"Astec Industries, Inc.",SP600,ASTE
+ASTH,"Astrana Health, Inc.",SP600,ASTH
+ATEN,"A10 Networks, Inc.",SP600,ATEN
+ATMU,Atmus Filtration Technologies Inc.,SP600,ATMU
+AUB,"Atlantic Union Bankshares, Corp.",SP600,AUB
+AVA,Avista Corporation,SP600,AVA
+AWI,"Armstrong World Industries, Inc.",SP600,AWI
+AWR,American States Water Company,SP600,AWR
+AX,"Axos Financial, Inc.",SP600,AX
+AZTA,"Azenta, Inc.",SP600,AZTA
+AZZ,"AZZ, Inc.",SP600,AZZ
+BANC,"Banc Of California, Inc.",SP600,BANC
+BANF,Bancfirst Corp,SP600,BANF
+BANR,Banner Corporation,SP600,BANR
+BBT,Beacon Financial Corp.,SP600,BBT
+BCC,Boise Cascade,SP600,BCC
+BCPC,Balchem Corporation,SP600,BCPC
+BFAM,Bright Horizons Family Solutions Inc.,SP600,BFAM
+BFH,"Bread Financial Holdings, Inc.",SP600,BFH
+BFS,"Saul Centers, Inc.",SP600,BFS
+BGC,"BGC Group, Inc.",SP600,BGC
+BHE,"Benchmark Electronics, Inc.",SP600,BHE
+BJRI,"BJ's Restaurants, Inc.",SP600,BJRI
+BKE,"The Buckle, Inc.",SP600,BKE
+BKU,"BankUnited, Inc.",SP600,BKU
+BL,"BlackLine Systems, Inc.",SP600,BL
+BLFS,"BioLife Solutions, Inc.",SP600,BLFS
+BLKB,Blackbaud,SP600,BLKB
+BMI,"Badger Meter, Inc.",SP600,BMI
+BNL,"Broadstone Net Lease, Inc.",SP600,BNL
+BOH,Bank of Hawaii,SP600,BOH
+BOOT,"Boot Barn Holdings, Inc.",SP600,BOOT
+BOX,"Box, Inc.",SP600,BOX
+BRC,Brady Corporation,SP600,BRC
+BTU,"Peabody Energy, Inc.",SP600,BTU
+BXMT,"Blackstone Mortgage Trust, Inc.",SP600,BXMT
+CACC,Credit Acceptance,SP600,CACC
+CAG,Conagra Brands,SP600,CAG
+CAKE,"The Cheesecake Factory, Inc.",SP600,CAKE
+CALM,"Cal-Maine Foods, Inc.",SP600,CALM
+CALX,Calix,SP600,CALX
+CALY,Callaway Golf Company,SP600,CALY
+CARG,CarGurus,SP600,CARG
+CASH,"Pathward Financial, Inc.",SP600,CASH
+CATY,Cathay General Bancorp,SP600,CATY
+CBRL,Cracker Barrel,SP600,CBRL
+CBU,"Community Bank System, Inc.",SP600,CBU
+CC,Chemours,SP600,CC
+CCOI,"Cogent Communications Holdings, Inc.",SP600,CCOI
+CCS,"Century Communities, Inc.",SP600,CCS
+CE,Celanese,SP600,CE
+CENT,Central Garden & Pet Company,SP600,CENT
+CENTA,Central Garden & Pet Company (Class A),SP600,CENTA
+CENX,Century Aluminum Company,SP600,CENX
+CERT,"Certara, Inc.",SP600,CERT
+CFFN,Capitol Federal Savings Bank,SP600,CFFN
+CHCO,City Holding Company,SP600,CHCO
+CHEF,"Chefs' Warehouse, Inc.",SP600,CHEF
+CLSK,"CleanSpark, Inc.",SP600,CLSK
+CNK,"Cinemark Holdings, Inc.",SP600,CNK
+CNMD,CONMED Corporation,SP600,CNMD
+CNR,"Core Natural Resources, Inc.",SP600,CNR
+CNS,"Cohen & Steers, Inc.",SP600,CNS
+CNXC,Concentrix,SP600,CNXC
+CNXN,"PC Connection, Inc.",SP600,CNXN
+COCO,The Vita Coco Company,SP600,COCO
+COHU,"Cohu, Inc.",SP600,COHU
+COLL,"Collegium Pharmaceutical, Inc.",SP600,COLL
+CON,"Concentra Group Holdings Parent, Inc.",SP600,CON
+COTY,Coty,SP600,COTY
+CPB,The Campbell's Company,SP600,CPB
+CPF,Central Pacific Financial Corp.,SP600,CPF
+CPK,Chesapeake Utilities Corp.,SP600,CPK
+CRC,California Resources Corporation,SP600,CRC
+CRGY,Crescent Energy Company,SP600,CRGY
+CRI,"Carter's, Inc.",SP600,CRI
+CRK,"Comstock Resources, Inc.",SP600,CRK
+CRSR,Corsair Gaming,SP600,CRSR
+CRVL,CorVel Corporation,SP600,CRVL
+CSR,Centerspace Trust,SP600,CSR
+CSW,"CSW Industrials, Inc.",SP600,CSW
+CTS,CTS Corporation,SP600,CTS
+CUBI,"Customers Bancorp, Inc.",SP600,CUBI
+CURB,Curbline Properties Corp.,SP600,CURB
+CVBF,CVB Financial Corp.,SP600,CVBF
+CVCO,"Cavco Industries, Inc.",SP600,CVCO
+CVI,"CVR Energy, Inc.",SP600,CVI
+CVSA,Covista Inc.,SP600,CVSA
+CWEN,"Clearway Energy, Inc. (Class C)",SP600,CWEN
+CWEN.A,"Clearway Energy, Inc. (Class A)",SP600,CWEN-A
+CWK,Cushman & Wakefield plc,SP600,CWK
+CWST,"Casella Waste Systems, Inc.",SP600,CWST
+CWT,California Water Service Group,SP600,CWT
+CXM,"Sprinklr, Inc.",SP600,CXM
+CXW,CoreCivic,SP600,CXW
+CZR,Caesars Entertainment,SP600,CZR
+DAN,Dana Incorporated,SP600,DAN
+DAVE,"Dave, Inc.",SP600,DAVE
+DBD,Diebold Nixdorf,SP600,DBD
+DCH,Dauch Corporation,SP600,DCH
+DCOM,"Dime Community Bancshares, Inc.",SP600,DCOM
+DEA,"Easterly Government Properties, Inc.",SP600,DEA
+DEI,Douglas Emmett,SP600,DEI
+DFH,"Dream Finders Homes, Inc.",SP600,DFH
+DFIN,"Donnelley Financial Solutions, Inc.",SP600,DFIN
+DGII,Digi International Inc.,SP600,DGII
+DIOD,Diodes Incorporated,SP600,DIOD
+DLX,Deluxe Corporation,SP600,DLX
+DMC,Del Monte Corporation,SP600,DMC
+DNOW,NOW Inc,SP600,DNOW
+DORM,"Dorman Products, Inc.",SP600,DORM
+DRH,DiamondRock Hospitality Company,SP600,DRH
+DV,DoubleVerify Holdings Inc.,SP600,DV
+DXC,DXC Technology,SP600,DXC
+DXPE,"DXP Enterprises, Inc.",SP600,DXPE
+EBC,"Eastern Bankshares, Inc.",SP600,EBC
+ECG,"Everus Construction Group, Inc.",SP600,ECG
+ECPG,"Encore Capital Group, Inc.",SP600,ECPG
+EFC,"Ellington Financial, Inc.",SP600,EFC
+EFOR,Everforth Inc.,SP600,EFOR
+EGBN,Eagle Bancorp Inc,SP600,EGBN
+EIG,"Employers Holdings, Inc.",SP600,EIG
+EMN,Eastman Chemical Company,SP600,EMN
+ENOV,Enovis,SP600,ENOV
+ENPH,Enphase Energy,SP600,ENPH
+ENR,Energizer,SP600,ENR
+ENVA,"Enova International, Inc.",SP600,ENVA
+EPAC,Enerpac Tool Group,SP600,EPAC
+EPAM,EPAM Systems,SP600,EPAM
+EPC,Edgewell Personal Care,SP600,EPC
+EPRT,"Essential Properties Realty Trust, Inc.",SP600,EPRT
+ESE,ESCO Technologies Inc.,SP600,ESE
+ESI,Element Solutions,SP600,ESI
+ETSY,Etsy,SP600,ETSY
+EVTC,"EVERTEC, Inc.",SP600,EVTC
+EXTR,"Extreme Networks, Inc.",SP600,EXTR
+EYE,National Vision Holdings,SP600,EYE
+EZPW,"EZCORP, Inc.",SP600,EZPW
+FA,First Advantage Corporation,SP600,FA
+FBK,FB Financial Corp.,SP600,FBK
+FBNC,First Bancorp (Southern Pines NC),SP600,FBNC
+FBP,First BanCorp (Puerto Rico),SP600,FBP
+FBRT,"Franklin BSP Realty Trust, Inc.",SP600,FBRT
+FCF,"First Commonwealth Financial, Corp.",SP600,FCF
+FCPT,"Four Corners Property Trust, Inc.",SP600,FCPT
+FELE,Franklin Electric,SP600,FELE
+FFBC,First Financial Bancorp,SP600,FFBC
+FG,"F&G Annuities & Life, Inc.",SP600,FG
+FHB,"First Hawaiian, Inc.",SP600,FHB
+FIBK,"First Interstate BancSystem, Inc.",SP600,FIBK
+FIVN,"Five9, Inc.",SP600,FIVN
+FIZZ,National Beverage Corp.,SP600,FIZZ
+FLO,Flowers Foods,SP600,FLO
+FMC,FMC Corporation,SP600,FMC
+FOXF,Fox Factory,SP600,FOXF
+FRPT,Freshpet,SP600,FRPT
+FSS,Federal Signal Corporation,SP600,FSS
+FTDR,"Frontdoor, Inc.",SP600,FTDR
+FTRE,Fortrea,SP600,FTRE
+FUL,H.B. Fuller Company,SP600,FUL
+FULT,Fulton Financial Corporation,SP600,FULT
+FUN,Six Flags,SP600,FUN
+GBX,"The Greenbrier Companies, Inc.",SP600,GBX
+GEO,"GEO Group, Inc.",SP600,GEO
+GFF,Griffon Corporation,SP600,GFF
+GIII,"G-III Apparel Group, Ltd.",SP600,GIII
+GNL,"Global Net Lease, Inc.",SP600,GNL
+GNW,"Genworth Financial, Inc.",SP600,GNW
+GO,Grocery Outlet,SP600,GO
+GOLF,Acushnet Company,SP600,GOLF
+GPI,"Group 1 Automotive, Inc.",SP600,GPI
+GPOR,Gulfport Energy Corporation,SP600,GPOR
+GRBK,"Green Brick Partners, Inc.",SP600,GRBK
+GSHD,"Goosehead Insurance, Inc.",SP600,GSHD
+GT,Goodyear Tire and Rubber Company,SP600,GT
+GTES,Gates Corporation,SP600,GTES
+GTM,ZoomInfo,SP600,GTM
+GTY,Getty Realty Corp.,SP600,GTY
+GVA,"Granite Construction, Inc.",SP600,GVA
+HAFC,Hanmi Financial Corporation,SP600,HAFC
+HASI,"Hannon Armstrong Sustainable Infrastructure Capital, Inc.",SP600,HASI
+HAYW,"Hayward Holdings, Inc.",SP600,HAYW
+HCC,"Warrior Met Coal, Inc.",SP600,HCC
+HCI,"HCI Group, Inc.",SP600,HCI
+HCSG,"Healthcare Services Group, Inc.",SP600,HCSG
+HE,"Hawaiian Electric Industries, Inc.",SP600,HE
+HFWA,Heritage Financial Corporation,SP600,HFWA
+HIW,Highwoods Properties,SP600,HIW
+HLIT,Harmonic Inc.,SP600,HLIT
+HLX,"Helix Energy Solutions Group, Inc.",SP600,HLX
+HMN,Horace Mann Educators Corporation,SP600,HMN
+HNI,HNI Corporation,SP600,HNI
+HOPE,"Hope Bancorp, Inc.",SP600,HOPE
+HP,"Helmerich & Payne, Inc.",SP600,HP
+HRMY,"Harmony Biosciences Holdings, Inc.",SP600,HRMY
+HSTM,"HealthStream, Inc.",SP600,HSTM
+HTH,Hilltop Holdings Inc.,SP600,HTH
+HTLD,"Heartland Express, Inc.",SP600,HTLD
+HTO,H2O America,SP600,HTO
+HUBG,"Hub Group, Inc.",SP600,HUBG
+HWKN,"Hawkins, Inc.",SP600,HWKN
+HZO,"MarineMax, Inc.",SP600,HZO
+IART,Integra Lifesciences Holdings,SP600,IART
+IBP,"Installed Building Products, Inc.",SP600,IBP
+ICHR,"Ichor Holdings, Ltd.",SP600,ICHR
+ICUI,ICU Medical,SP600,ICUI
+IIPR,"Innovative Industrial Properties, Inc.",SP600,IIPR
+INDB,Independent Bank Corp.,SP600,INDB
+INDV,Indivior,SP600,INDV
+INSP,"Inspire Medical Systems, Inc.",SP600,INSP
+INSW,"International Seaways, Inc.",SP600,INSW
+INVA,"Innoviva, Inc.",SP600,INVA
+INVX,"Innovex International, Inc.",SP600,INVX
+IOSP,"Innospec, Inc.",SP600,IOSP
+IPAR,"Inter Parfums, Inc.",SP600,IPAR
+IRDM,Iridium Communications,SP600,IRDM
+ITGR,Integer Holdings Corporation,SP600,ITGR
+ITRI,"Itron, Inc.",SP600,ITRI
+IVT,InvenTrust Properties,SP600,IVT
+JBGS,JBG Smith,SP600,JBGS
+JBLU,JetBlue,SP600,JBLU
+JBSS,"John B. Sanfilippo & Son, Inc.",SP600,JBSS
+JBTM,JBT Marel Corporation,SP600,JBTM
+JJSF,J&J Snack Foods Corp.,SP600,JJSF
+JOE,St. Joe Company,SP600,JOE
+JXN,"Jackson Financial, Inc.",SP600,JXN
+KAI,Kadant Inc.,SP600,KAI
+KALU,Kaiser Aluminum Corporation,SP600,KALU
+KFY,Korn/Ferry International,SP600,KFY
+KGS,"Kodiak Gas Services, Inc.",SP600,KGS
+KLIC,"Kulicke and Soffa Industries, Inc.",SP600,KLIC
+KMPR,Kemper Corporation,SP600,KMPR
+KMT,Kennametal,SP600,KMT
+KMX,"CarMax, Inc.",SP600,KMX
+KN,Knowles Corporation,SP600,KN
+KNTK,"Kinetik Holdings, Inc.",SP600,KNTK
+KOP,"Koppers Holdings, Inc.",SP600,KOP
+KRMN,Karman Holdings,SP600,KRMN
+KSS,Kohl's Corp.,SP600,KSS
+KTB,Kontoor Brands,SP600,KTB
+KWR,Quaker Chemical Corporation,SP600,KWR
+LAUR,"Laureate Education, Inc.",SP600,LAUR
+LAZ,Lazard,SP600,LAZ
+LBRT,"Liberty Energy, Inc.",SP600,LBRT
+LCII,LCI Industries,SP600,LCII
+LEG,Leggett & Platt,SP600,LEG
+LEU,Centrus Energy Corp.,SP600,LEU
+LFST,Lifestance Health,SP600,LFST
+LGIH,LGI Homes,SP600,LGIH
+LIF,Life360,SP600,LIF
+LGND,"Ligand Pharmaceuticals, Inc.",SP600,LGND
+LKFN,Lakeland Financial,SP600,LKFN
+LKQ,LKQ Corporation,SP600,LKQ
+LMAT,LeMaitre Vascular,SP600,LMAT
+LNC,Lincoln Financial,SP600,LNC
+LNN,Lindsay Corporation,SP600,LNN
+LPG,Dorian LPG Ltd.,SP600,LPG
+LQDA,Liquidia Corporation,SP600,LQDA
+LQDT,"Liquidity Services, Inc.",SP600,LQDT
+LRN,"Stride, Inc.",SP600,LRN
+LTC,"LTC Properties, Inc.",SP600,LTC
+LTH,"Life Time Group Holdings, Inc.",SP600,LTH
+LUMN,Lumen Technologies,SP600,LUMN
+LW,Lamb Weston,SP600,LW
+LXP,Lexington Realty Trust,SP600,LXP
+LYFT,"Lyft, Inc.",SP600,LYFT
+LZ,"LegalZoom.com, Inc.",SP600,LZ
+LZB,"La-Z-Boy, Inc.",SP600,LZB
+MAC,Macerich,SP600,MAC
+MAN,ManpowerGroup,SP600,MAN
+MARA,"MARA Holdings, Inc.",SP600,MARA
+MATW,Matthews International Corporation,SP600,MATW
+MATX,"Matson, Inc.",SP600,MATX
+MBC,"MasterBrand, Inc.",SP600,MBC
+MBGL,"Mobility Global, Inc.",SP600,MBGL
+MBIN,Merchants Bancorp,SP600,MBIN
+MC,Moelis & Company,SP600,MC
+MCRI,"Monarch Casino & Resort, Inc.",SP600,MCRI
+MCY,Mercury General,SP600,MCY
+MD,Pediatrix Medical Group,SP600,MD
+MDU,"MDU Resources Group, Inc.",SP600,MDU
+MFP,"Midera Food Processing, Inc.",SP600,MFP
+MGEE,"MGE Energy, Inc.",SP600,MGEE
+MGY,"Magnolia Oil & Gas, Corp.",SP600,MGY
+MHK,Mohawk Industries,SP600,MHK
+MHO,"M/I Homes, Inc.",SP600,MHO
+MIR,"Mirion Technologies, Inc.",SP600,MIR
+MKTX,MarketAxess,SP600,MKTX
+MLKN,"MillerKnoll, Inc.",SP600,MLKN
+MMI,"Marcus & Millichap, Inc.",SP600,MMI
+MMSI,"Merit Medical Systems, Inc.",SP600,MMSI
+MPT,Medical Properties Trust,SP600,MPT
+MRCY,Mercury Systems,SP600,MRCY
+MRP,"Millrose Properties, Inc.",SP600,MRP
+MRTN,"Marten Transport, Ltd.",SP600,MRTN
+MSEX,Middlesex Water Company,SP600,MSEX
+MSGK,MSG Knickerbockers Corp.,SP600,MSGK
+MTCH,Match Group,SP600,MTCH
+MTH,Meritage Homes Corporation,SP600,MTH
+MTRN,Materion Corp.,SP600,MTRN
+MTUS,Metallus Inc,SP600,MTUS
+MTX,Minerals Technologies,SP600,MTX
+MWA,Mueller Water Products,SP600,MWA
+MXL,"MaxLinear, Inc.",SP600,MXL
+MYRG,"MYR Group, Inc.",SP600,MYRG
+NABL,"N-able, Inc.",SP600,NABL
+NATL,NCR Atleos,SP600,NATL
+NAVI,Navient,SP600,NAVI
+NBHC,National Bank Holdings Corporation,SP600,NBHC
+NBTB,"NBT Bancorp, Inc.",SP600,NBTB
+NE,Noble Corporation,SP600,NE
+NEO,"NeoGenomics Laboratories, Inc.",SP600,NEO
+NEOG,Neogen,SP600,NEOG
+NGVT,"Ingevity, Corp.",SP600,NGVT
+NHC,"National Healthcare, Corp.",SP600,NHC
+NHI,"National Health Investors, Inc.",SP600,NHI
+NIC,Nicolet Bankshares,SP600,NIC
+NMIH,"NMI Holdings, Inc.",SP600,NMIH
+NOG,"Northern Oil and Gas, Inc.",SP600,NOG
+NPK,"National Presto Industries, Inc.",SP600,NPK
+NPO,"EnPro Industries, Inc.",SP600,NPO
+NSIT,"Insight Enterprises, Inc.",SP600,NSIT
+NSP,Insperity,SP600,NSP
+NSSC,Napco Security Technologies,SP600,NSSC
+NTCT,"NETSCOUT Systems, Inc.",SP600,NTCT
+NTST,NETSTREIT Corp.,SP600,NTST
+NWBI,"Northwest Bancshares, Inc.",SP600,NWBI
+NWL,Newell Brands,SP600,NWL
+NWN,NW Natural,SP600,NWN
+NX,Quanex Building Products Corporation,SP600,NX
+NXRT,"NexPoint Residential Trust, Inc.",SP600,NXRT
+OFG,OFG Bancorp,SP600,OFG
+OGN,Organon & Co.,SP600,OGN
+OI,"O-I Glass, Inc.",SP600,OI
+OII,"Oceaneering International, Inc.",SP600,OII
+OMCL,Omnicell,SP600,OMCL
+OPLN,"OPENLANE, Inc.",SP600,OPLN
+OSIS,"OSI Systems, Inc.",SP600,OSIS
+OSW,OneSpaWorld Holdings Limited,SP600,OSW
+OTTR,Otter Tail Corporation,SP600,OTTR
+OUT,Outfront Media,SP600,OUT
+PAHC,Phibro Animal Health,SP600,PAHC
+PARR,"Par Pacific Holdings, Inc.",SP600,PARR
+PAYO,Payoneer Global Inc.,SP600,PAYO
+PATK,"Patrick Industries, Inc.",SP600,PATK
+PBH,Prestige Consumer Healthcare,SP600,PBH
+PBI,"Pitney Bowes, Inc.",SP600,PBI
+PCRX,"Pacira BioSciences, Inc.",SP600,PCRX
+PDFS,"PDF Solutions, Inc.",SP600,PDFS
+PEB,Pebblebrook Hotel Trust,SP600,PEB
+PECO,Phillips Edison & Company,SP600,PECO
+PENG,"Penguin Solutions, Inc.",SP600,PENG
+PENN,Penn Entertainment,SP600,PENN
+PFBC,Preferred Bank,SP600,PFBC
+PFS,"Provident Financial Services, Inc.",SP600,PFS
+PGNY,"Progyny, Inc.",SP600,PGNY
+PHIN,"PHINIA, Inc.",SP600,PHIN
+PI,"Impinj, Inc.",SP600,PI
+PIPR,Piper Sandler Companies,SP600,PIPR
+PJT,"PJT Partners, Inc.",SP600,PJT
+PLAB,"Photronics, Inc.",SP600,PLAB
+PLMR,"Palomar Holdings, Inc.",SP600,PLMR
+PLUS,"ePlus, Inc.",SP600,PLUS
+PLXS,Plexus Corp.,SP600,PLXS
+PMT,PennyMac Mortgage Investment Trust,SP600,PMT
+POOL,Pool Corporation,SP600,POOL
+POWI,Power Integrations,SP600,POWI
+POWL,"Powell Industries, Inc.",SP600,POWL
+PPLI,People Inc.,SP600,PPLI
+PRDO,Perdoceo Education Corp.,SP600,PRDO
+PRG,"PROG Holdings, Inc.",SP600,PRG
+PRGO,Perrigo,SP600,PRGO
+PRGS,Progress Software Corporation,SP600,PRGS
+PRIM,Primoris Services Corporation,SP600,PRIM
+PRK,Park National Corp.,SP600,PRK
+PRKS,United Parks & Resorts,SP600,PRKS
+PRLB,Protolabs,SP600,PRLB
+PRSU,"Pursuit Attractions & Hospitality, Inc.",SP600,PRSU
+PRVA,"Privia Health Group, Inc.",SP600,PRVA
+PSMT,PriceSmart,SP600,PSMT
+PTCT,"PTC Therapeutics, Inc.",SP600,PTCT
+PTEN,"Patterson-UTI Energy, Inc.",SP600,PTEN
+PTGX,"Protagonist Therapeutics, Inc.",SP600,PTGX
+PTON,"Peloton Interactive, Inc.",SP600,PTON
+PZZA,Papa John's Pizza,SP600,PZZA
+QDEL,QuidelOrtho,SP600,QDEL
+QNST,"QuinStreet, Inc.",SP600,QNST
+QRVO,Qorvo,SP600,QRVO
+QTWO,"Q2 Holdings, Inc.",SP600,QTWO
+RAMP,"LiveRamp Holdings, Inc.",SP600,RAMP
+RAL,Ralliant Corp,SP600,RAL
+RCUS,"Arcus Biosciences, Inc.",SP600,RCUS
+RDN,"Radian Group, Inc.",SP600,RDN
+RDNT,"RadNet, Inc.",SP600,RDNT
+RELY,Remitly,SP600,RELY
+RES,"RPC, Inc.",SP600,RES
+REYN,Reynolds Consumer Products,SP600,REYN
+REX,REX American Resources Corporation,SP600,REX
+REZI,"Resideo Technologies, Inc.",SP600,REZI
+RHI,Robert Half,SP600,RHI
+RHP,Ryman Hospitality Properties,SP600,RHP
+RITM,Rithm Capital,SP600,RITM
+RNG,"RingCentral, Inc.",SP600,RNG
+RNST,Renasant Corp.,SP600,RNST
+ROAD,"Construction Partners, Inc.",SP600,ROAD
+ROCK,"Gibraltar Industries, Inc.",SP600,ROCK
+ROG,Rogers Corporation,SP600,ROG
+RRR,"Red Rock Resorts, Inc.",SP600,RRR
+RSI,"Rush Street Interactive, Inc.",SP600,RSI
+RUN,Sunrun,SP600,RUN
+RUSHA,Rush Enterprises,SP600,RUSHA
+RXO,"RXO, Inc.",SP600,RXO
+SAFE,"Safehold, Inc.",SP600,SAFE
+SABR,Sabre,SP600,SABR
+SAFT,"Safety Insurance Group, Inc.",SP600,SAFT
+SAH,"Sonic Automotive, Inc.",SP600,SAH
+SBCF,Seacoast Banking Corporation of Florida,SP600,SBCF
+SBH,"Sally Beauty Holdings, Inc.",SP600,SBH
+SBSI,"Southside Bancshares, Inc.",SP600,SBSI
+SCHL,Scholastic Corporation,SP600,SCHL
+SCL,Stepan Company,SP600,SCL
+SCSC,"ScanSource, Inc.",SP600,SCSC
+SDGR,"Schrödinger, Inc.",SP600,SDGR
+SEDG,SolarEdge,SP600,SEDG
+SEI,"Solaris Energy Infrastructure, Inc.",SP600,SEI
+SEZL,Sezzle,SP600,SEZL
+SFBS,"ServisFirst Bancshares, Inc.",SP600,SFBS
+SFNC,Simmons First National Corporation,SP600,SFNC
+SHAK,"Shake Shack, Inc.",SP600,SHAK
+SHEN,Shenandoah Telecommunications Co,SP600,SHEN
+SHO,"Sunstone Hotel Investors, Inc.",SP600,SHO
+SHOO,"Steven Madden, Ltd.",SP600,SHOO
+SIG,Signet Jewelers,SP600,SIG
+SKT,"Tanger Factory Outlet Centers, Inc.",SP600,SKT
+SKY,"Champion Homes, Inc.",SP600,SKY
+SKYW,"SkyWest, Inc.",SP600,SKYW
+SLG,SL Green Realty,SP600,SLG
+SLVM,Sylvamo Corp.,SP600,SLVM
+SM,SM Energy Company,SP600,SM
+SMP,"Standard Motor Products, Inc.",SP600,SMP
+SMPL,Simply Good Foods Company,SP600,SMPL
+SNDR,Schneider National,SP600,SNDR
+SNEX,StoneX Group Inc.,SP600,SNEX
+SONO,"Sonos, Inc.",SP600,SONO
+SPHR,Sphere Entertainment,SP600,SPHR
+SPNT,SiriusPoint Ltd.,SP600,SPNT
+SPSC,"SPS Commerce, Inc.",SP600,SPSC
+SRPT,Sarepta Therapeutics,SP600,SRPT
+STAA,STAAR Surgical Company,SP600,STAA
+STBA,"S&T Bancorp, Inc.",SP600,STBA
+STC,Stewart Information Services Corporation,SP600,STC
+STEP,StepStone Group,SP600,STEP
+STRA,"Strategic Education, Inc.",SP600,STRA
+SUPN,"Supernus, Inc.",SP600,SUPN
+SXI,Standex International Corporation,SP600,SXI
+SXT,Sensient Technologies,SP600,SXT
+TALO,"Talos Energy, Inc.",SP600,TALO
+TBBK,"The Bancorp, Inc.",SP600,TBBK
+TDC,Teradata,SP600,TDC
+TDS,"Telephone and Data Systems, Inc.",SP600,TDS
+TDW,"Tidewater, Inc.",SP600,TDW
+TFIN,"Triumph Bancorp, Inc.",SP600,TFIN
+TFX,Teleflex,SP600,TFX
+TGTX,"TG Therapeutics, Inc.",SP600,TGTX
+THRM,Gentherm Incorporated,SP600,THRM
+TILE,"Interface, Inc.",SP600,TILE
+TMDX,"TransMedics Group, Inc.",SP600,TMDX
+TMP,Tompkins Financial Corporation,SP600,TMP
+TNC,Tennant Company,SP600,TNC
+TNDM,Tandem Diabetes Care,SP600,TNDM
+TPC,Tutor Perini Corporation,SP600,TPC
+TR,"Tootsie Roll Industries, Inc.",SP600,TR
+TRIP,TripAdvisor,SP600,TRIP
+TRMK,Trustmark Corp.,SP600,TRMK
+TRN,"Trinity Industries, Inc.",SP600,TRN
+TRNO,Terreno Realty Corporation,SP600,TRNO
+TRST,TrustCo Bank Corp NY,SP600,TRST
+TRUP,Trupanion,SP600,TRUP
+UA,Under Armour (Class C),SP600,UA
+UAA,Under Armour (Class A),SP600,UAA
+UCB,"United Community Banks, Inc.",SP600,UCB
+UCTT,"Ultra Clean Holdings, Inc.",SP600,UCTT
+UE,Urban Edge Properties,SP600,UE
+UFCS,"United Fire Group, Inc.",SP600,UFCS
+UFPT,"UFP Technologies, Inc.",SP600,UFPT
+UNF,UniFirst Corporation,SP600,UNF
+UNFI,United Natural Foods Inc,SP600,UNFI
+UNIT,Uniti Group,SP600,UNIT
+UPBD,"Upbound Group, Inc.",SP600,UPBD
+UPWK,"Upwork, Inc.",SP600,UPWK
+URBN,"Urban Outfitters, Inc.",SP600,URBN
+USLM,"United States Lime & Minerals, Inc.",SP600,USLM
+USPH,"U.S. Physical Therapy, Inc.",SP600,USPH
+UTI,Universal Technical Institute,SP600,UTI
+UTL,Unitil Corporation,SP600,UTL
+UVV,Universal Corporation,SP600,UVV
+VAC,Marriott Vacations Worldwide,SP600,VAC
+VCEL,Vericel,SP600,VCEL
+VCTR,"Victory Capital Holdings, Inc.",SP600,VCTR
+VCYT,"Veracyte, Inc.",SP600,VCYT
+VECO,Veeco Instruments Inc.,SP600,VECO
+VGNT,Versigent PLC,SP600,VGNT
+VIR,"Vir Biotechnology, Inc.",SP600,VIR
+VIRT,"Virtu Financial, Inc.",SP600,VIRT
+VRRM,Verra Mobility Corporation,SP600,VRRM
+VRTS,"Virtus Investment Partners, Inc.",SP600,VRTS
+VSAT,"Viasat, Inc.",SP600,VSAT
+VSEC,VSE Corporation,SP600,VSEC
+VSH,Vishay Intertechnology,SP600,VSH
+VSNT,"Versant Media Group, Inc.",SP600,VSNT
+VSTS,Vestis,SP600,VSTS
+VSXY,Victoria's Secret,SP600,VSXY
+VTOL,Bristow Group Inc.,SP600,VTOL
+VVX,"V2X, Inc.",SP600,VVX
+VYX,NCR Voyix,SP600,VYX
+WABC,Westamerica Bank,SP600,WABC
+WAFD,"WaFd, Inc.",SP600,WAFD
+WAY,Waystar Holding Corp,SP600,WAY
+WD,"Walker & Dunlop, Inc.",SP600,WD
+WDFC,WD-40 Company,SP600,WDFC
+WEN,The Wendy's Company,SP600,WEN
+WERN,Werner Enterprises,SP600,WERN
+WGO,"Winnebago Industries, Inc.",SP600,WGO
+WHD,"Cactus, Inc.",SP600,WHD
+WINA,Winmark,SP600,WINA
+WKC,World Kinect Corporation,SP600,WKC
+WLY,John Wiley & Sons,SP600,WLY
+WOR,Worthington Enterprises,SP600,WOR
+WRBY,Warby Parker,SP600,WRBY
+WRLD,World Acceptance Corporation,SP600,WRLD
+WS,Worthington Steel,SP600,WS
+WSBC,WesBanco,SP600,WSBC
+WSC,WillScot Holdings Corp.,SP600,WSC
+WSFS,WSFS Financial Corporation,SP600,WSFS
+WT,"WisdomTree Investments, Inc.",SP600,WT
+WU,Western Union,SP600,WU
+WWW,"Wolverine World Wide, Inc.",SP600,WWW
+XHR,"Xenia Hotels & Resorts, Inc.",SP600,XHR
+XNCR,Xencor Inc,SP600,XNCR
+XPEL,"XPEL, Inc.",SP600,XPEL
+YELP,"Yelp, Inc.",SP600,YELP
+YOU,"Clear Secure, Inc.",SP600,YOU
+ZD,Ziff Davis,SP600,ZD
+ZWS,Zurn Elkay Water Solutions Corp.,SP600,ZWS
