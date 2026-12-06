@@ -97,11 +97,12 @@ class Universe:
                     ia, i_f = bisect.bisect_right(ka, d) - 1, bisect.bisect_right(kf, d) - 1
                     if ia >= 0 and i_f >= 0:
                         park[d] = acwi[ka[ia]] * fx[kf[i_f]]
-                if len(park) > len(self.bdays) * 0.9:
-                    self.park = {d: park.get(d) for d in self.bdays}
-                    last = None
-                    for d in self.bdays:  # fyll hull
-                        last = self.park[d] = self.park[d] or last
+                recent = [d for d in self.bdays if d >= "2021-01-01"]
+                if recent and all(d in park for d in recent):
+                    # Før globale data finnes (lenge før testperioden) brukes OSEBX-serien skalert
+                    first = min(park)
+                    scale = park[first] / self.bench[first]
+                    self.park = {d: park.get(d) or self.bench[d] * scale for d in self.bdays}
                     self.parking_name = "globalt indeksfond"
 
     def ask_ok(self, sym: str, d: str) -> bool:
