@@ -173,8 +173,8 @@ class Candidate:
 def rank(universe: Universe, trades: list[dict], d: str, cfg: dict, names: dict[str, str] | None = None,
          price_rows=None) -> list[Candidate]:
     m = model_cfg(cfg)
-    moms = sorted((mo, s) for s in universe.px
-                  if universe.ask_ok(s, d) and (mo := universe.momentum(s, d, m)) is not None)
+    # Momentum-persentil måles mot hele børsen; ASK-filteret brukes etterpå (testet: mer stabilt)
+    moms = sorted((mo, s) for s in universe.px if (mo := universe.momentum(s, d, m)) is not None)
     if len(moms) < 2:
         return []
     pct = {s: 100 * i / (len(moms) - 1) for i, (_, s) in enumerate(moms)}
@@ -189,6 +189,8 @@ def rank(universe: Universe, trades: list[dict], d: str, cfg: dict, names: dict[
             c.score, c.sell_value > c.buy_value, c.issuer_name, tuple(c.reasons[:3]), tuple(c.warnings[:2]))
     out = []
     for s, p in pct.items():
+        if not universe.ask_ok(s, d):
+            continue
         i_sc, net_sell, nm, why, warn = ins.get(s, (0.0, False, None, (), ()))
         score = p + m["weight_insider"] * i_sc / 100 - (m["net_sell_penalty"] if net_sell else 0)
         ticker = s[:-3] if s.endswith(".OL") else s
