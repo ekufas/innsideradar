@@ -591,10 +591,13 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
  function select(k){
   D = P.periods[k];
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-  $('h-sub').textContent = 'Spar ' + kr(P.saving) + ' i måneden fra ' + D.start_label + ', med alle regler, kurtasje og spread' + (D.limited ? ' (data finnes bare fra ' + D.start_label + ')' : '');
-  $('t-model').textContent = kr(D.final_model); $('t-model-s').textContent = pc(D.irr_model) + ' per år';
-  $('t-index').textContent = kr(D.final_index); $('t-index-s').textContent = pc(D.irr_index) + ' per år';
-  $('t-contrib').textContent = kr(D.contrib); $('t-trades').textContent = D.n_buys + ' kjøp · ' + D.n_sells + ' salg';
+  $('h-sub').textContent = 'Spar ' + kr(P.saving) + ' i måneden fra ' + D.start_label + ', med alle regler, kurtasje og spread' + (D.limited ? ' (data finnes bare fra ' + D.start_label + ')' : '') +
+   (D.n_universe < 80 ? '. NB: Ved start hadde bare ' + D.n_universe + ' aksjer kursdata (avnoterte selskaper mangler), så resultatet er trolig for godt.' : '');
+  const big = v => v >= 1e6 ? (v / 1e6).toFixed(2).replace('.', ',') + ' mill. kr' : kr(v);
+  const rate = (fin, irr) => k === '1' ? pc(fin / D.contrib - 1) + ' gevinst på innskuddene' : pc(irr) + ' per år';
+  $('t-model').textContent = big(D.final_model); $('t-model-s').textContent = rate(D.final_model, D.irr_model);
+  $('t-index').textContent = big(D.final_index); $('t-index-s').textContent = rate(D.final_index, D.irr_index);
+  $('t-contrib').textContent = big(D.contrib); $('t-trades').textContent = D.n_buys + ' kjøp · ' + D.n_sells + ' salg';
   $('t-mdd').textContent = pc(D.mdd_model); $('t-mdd-s').textContent = P.parking + ': ' + pc(D.mdd_index);
   $('yearly').innerHTML = D.yearly.map(([y, a, b]) => '<tr><td>' + y + '</td><td class="n ' + (a > 0 ? 'pos' : 'neg') + '">' + pc(a) + '</td><td class="n ' + (b > 0 ? 'pos' : 'neg') + '">' + pc(b) + '</td></tr>').join('');
   $('trades-sum').textContent = 'Alle handler i perioden (' + D.trades.length + ')';
@@ -689,7 +692,9 @@ def history_periods(store: Store, cfg: dict, U: "Universe", as_of: str, first_tr
         ix = list(range(0, len(days), step))
         if ix[-1] != len(days) - 1:
             ix.append(len(days) - 1)
+        n_univ = sum(1 for sym in U.px if U.momentum(sym, start, m) is not None)
         out.append({
+            "n_universe": n_univ,
             "key": str(y), "label": f"{y} år", "limited": earliest > want, "start": start, "start_label": fmt_date(start),
             "days": [days[i] for i in ix], "a": [round(sim["values"][i]) for i in ix],
             "b": [round(sim["index_values"][i]) for i in ix], "c": [round(contrib_series[i]) for i in ix],

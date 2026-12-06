@@ -60,7 +60,8 @@ class YahooPrices:
             return []
 
 
-def clean_rows(rows: list[tuple[str, float, float]]) -> list[tuple[str, float, float]]:
+def clean_rows(rows: list[tuple[str, float, float]], up: float = 1.8, down: float = 0.55,
+               band: tuple[float, float] = (0.7, 1.43), split: bool = True) -> list[tuple[str, float, float]]:
     """Rens åpenbare feil i Yahoo-data for små selskaper.
 
     * Enkeltdager som spretter opp/ned og tilbake (f.eks. 11 -> 324 -> 11) fjernes.
@@ -75,10 +76,26 @@ def clean_rows(rows: list[tuple[str, float, float]]) -> list[tuple[str, float, f
         prev = out[-1][1]
         nxt = rows[i + 1][1] if i + 1 < len(rows) else None
         r = c / prev if prev else 1
-        if nxt and (r > 1.8 or r < 0.55) and 0.7 < nxt / prev < 1.43:
+        if nxt and (r > up or r < down) and band[0] < nxt / prev < band[1]:
             continue  # sprett og tilbake neste dag -> feil datapunkt
-        if r > 2.5 or r < 0.4:
+        if split and (r > 2.5 or r < 0.4):
             out = [(od, oc * r, ov / r if r else ov) for od, oc, ov in out]
+        out.append((d, c, v))
+    return out
+
+
+def despike(rows: list[tuple[str, float, float]], tol: float = 0.05) -> list[tuple[str, float, float]]:
+    """Medianfilter for valuta og indekser: punkter som avviker mer enn `tol` fra naboenes median erstattes."""
+    from statistics import median
+
+    closes = [c for _, c, _ in rows]
+    out = []
+    for i, (d, c, v) in enumerate(rows):
+        nb = closes[max(0, i - 3):i] + closes[i + 1:i + 4]
+        if len(nb) >= 2:
+            med = median(nb)
+            if med and abs(c / med - 1) > tol:
+                c = med
         out.append((d, c, v))
     return out
 

@@ -186,9 +186,13 @@ class Store:
         return self.conn.execute("SELECT * FROM price_meta WHERE symbol=?", (symbol,)).fetchone()
 
     def prices(self, symbol: str) -> list[tuple[str, float, float]]:
-        from .prices import clean_rows
-        return clean_rows([(r["date"], r["close"], r["volume"]) for r in self.conn.execute(
-            "SELECT date, close, volume FROM prices WHERE symbol=? ORDER BY date", (symbol,))])
+        from .prices import clean_rows, despike
+        rows = [(r["date"], r["close"], r["volume"]) for r in self.conn.execute(
+            "SELECT date, close, volume FROM prices WHERE symbol=? ORDER BY date", (symbol,))]
+        if symbol.endswith("=X") or symbol.startswith("^") or symbol in ("ACWI", "OBX.OL", "OSEBX.OL"):
+            # Valuta og indekser beveger seg sjelden mer enn 4 % på en dag: strengere rensing av sprett
+            return despike(rows, tol=0.06 if symbol.endswith("=X") else 0.12)
+        return clean_rows(rows)
 
     def last_price_date(self, symbol: str) -> str | None:
         r = self.conn.execute("SELECT MAX(date) FROM prices WHERE symbol=?", (symbol,)).fetchone()
