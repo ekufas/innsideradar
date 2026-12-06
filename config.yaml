@@ -58,6 +58,20 @@ min_avg_daily_value_warning: 300000   # advar om lav likviditet (vanskelig å ha
 benchmark: OSEBX.OL                   # referanseindeks i Yahoo (Oslo Børs hovedindeks)
 symbol_overrides: {}                  # Newsweb-ticker -> Yahoo-symbol, f.eks. {"ABC": "ABC-B.OL"}
 
+# Kombinasjonsmodell: momentum + innsidekjøp (side: modell.html)
+model:
+  weight_insider: 50          # hvor mye innsidescore (0–100) teller oppå momentum-persentil (0–100)
+  net_sell_penalty: 10        # trekk ved netto innsidesalg
+  rebalance_months: [3, 6, 9, 12]   # handler kun ved slutten av disse månedene
+  max_positions: 8
+  min_position: 10000         # minstebeløp per kjøp (kurtasje 29 kr = 0,29 %)
+  buffer: 2                   # behold en aksje så lenge den er blant de 2 × N beste
+  monthly_saving: 7500        # brukt i den historiske testen
+  min_avg_daily_value: 2000000
+  brokerage_pct: 0.0015       # Nordnet Mini
+  brokerage_min: 29
+  spread_pct: 0.003
+
 # Valgfri tolking med Claude for meldinger regex-parseren ikke forstår.
 # Krever miljøvariabelen ANTHROPIC_API_KEY. mode: off | fallback | always
 llm:

@@ -63,6 +63,15 @@ def cmd_report(args, cfg, store):
                 print(f"Historikk: {h}")
         except Exception as exc:  # historikken skal aldri stoppe dagsrapporten
             logging.warning("Historikk feilet: %s", exc)
+        try:
+            from .model import build_model_page
+            root = Path(cfg["database"]).resolve().parent.parent
+            mp = build_model_page(store, cfg, root / "portfolio.yaml", os.environ.get("GITHUB_REPOSITORY"))
+            if mp:
+                print(f"Modell: {mp['path']} · neste handel {mp['next']}")
+                args._model = mp
+        except Exception as exc:
+            logging.warning("Modellside feilet: %s", exc)
     for p in periods:
         r = write_report(store, cfg, p, as_of)
         reports.append(r)
@@ -83,6 +92,9 @@ def cmd_run(args, cfg, store):
     for r in reports:
         if r["period"] == "daily" and notify.send(r, cfg, link):
             print("Varsel sendt")
+    mp = getattr(args, "_model", None)
+    if mp and mp["signal_today"] and notify.send_model(mp, (link or "") + "modell.html"):
+        print("Modellvarsel sendt")
 
 
 def cmd_universe(args, cfg, store):

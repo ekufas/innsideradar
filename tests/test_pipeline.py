@@ -190,3 +190,24 @@ def test_sell_penalty_only_after_rally():
     b = rank_companies(trades, as_of, cfg, rally)[0]
     assert not any("selger" in w for w in a.warnings)
     assert any("selger" in w for w in b.warnings)
+
+
+def test_model_orders_respect_min_position_and_buffer():
+    from innsideradar.model import Candidate, model_cfg, orders
+    m = model_cfg({})
+    cands = [Candidate(f"S{i}.OL", f"S{i}", f"Selskap {i}", 0.5, 100 - i, 0, False, 100 - i) for i in range(20)]
+    prices = {c.ticker: 10.0 for c in cands}
+    # 35 000 kr i fond -> 3 aksjer à ca. 11 667 kr
+    od = orders(cands, {}, 35_000, 0, prices, m)
+    assert od["n"] == 3 and [b["ticker"] for b in od["buys"]] == ["S0", "S1", "S2"]
+    assert all(b["amount"] >= m["min_position"] for b in od["buys"])
+    # Eier S5 (innenfor buffer 2N=6) og S15 (utenfor) -> behold S5, selg S15
+    od = orders(cands, {"S5": 1000, "S15": 1000}, 15_000, 0, prices, m)
+    assert od["keep"] == ["S5"] and [x["ticker"] for x in od["sells"]] == ["S15"]
+
+
+def test_rebalance_dates_skip_exchange_holidays():
+    from innsideradar.model import last_trading_day, next_rebalance, model_cfg
+    assert last_trading_day(2026, 12) == date(2026, 12, 30)     # 31.12 stengt
+    assert last_trading_day(2024, 3) == date(2024, 3, 27)       # påske
+    assert next_rebalance(date(2026, 12, 6), model_cfg({})) == date(2026, 12, 30)

@@ -335,9 +335,9 @@ a.btn span{color:var(--muted);font-weight:400}h2{font-size:17px;margin:26px 0 8p
 def write_index(cfg: dict) -> None:
     """Forside med lenker til siste rapporter – fin å legge på hjemskjermen på mobilen."""
     out = Path(cfg["reports_dir"])
-    labels = [("siste-daily.html", "Dagsrapport"), ("siste-weekly.html", "Ukesrapport"),
+    labels = [("modell.html", "Modell: hva skal jeg kjøpe/selge?"), ("siste-daily.html", "Dagsrapport"), ("siste-weekly.html", "Ukesrapport"),
               ("siste-monthly.html", "Månedsrapport"), ("siste-yearly.html", "Årsrapport"),
-              ("historikk.html", "Historiske resultater 2023 →"), ("backtest.txt", "Backtest (tall)")]
+              ("historikk.html", "Historikk: innsidestrategien"), ("backtest.txt", "Backtest (tall)")]
     links = [(f, l) for f, l in labels if (out / f).exists()]
     top, as_of = [], ""
     rj = out / "rangering.json"

@@ -1,0 +1,11 @@
+# Din portefølje – oppdater etter at du har handlet.
+# Kan redigeres direkte i GitHub-appen eller på github.com (blyant-ikonet).
+# Modellen bruker dette til å regne ut nøyaktig hva du skal kjøpe og selge.
+
+index_fund_value: 0      # nåverdien av indeksfondet ditt (parkeringsplassen), i kr
+cash: 0                  # ledige penger på kontoen, i kr
+
+holdings: {}             # aksjer du eier, ticker: antall – f.eks.
+                         # holdings:
+                         #   KOG: 40
+                         #   HAUTO: 120

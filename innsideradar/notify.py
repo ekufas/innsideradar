@@ -44,3 +44,25 @@ def send(report: dict, cfg: dict, link: str | None = None) -> bool:
     except requests.RequestException as exc:
         log.warning("Varsling feilet: %s", exc)
         return False
+
+
+def send_model(mp: dict, link: str | None = None) -> bool:
+    """Varsel på kvartalets siste handelsdag: modellens ordre for neste handelsdag."""
+    topic = os.environ.get("NTFY_TOPIC")
+    if not topic:
+        return False
+    od = mp.get("orders") or {}
+    lines = [f"SELG {x['ticker']}" for x in od.get("sells", [])]
+    lines += [f"KJØP {x['ticker']} for ca. {x['amount']:,.0f} kr".replace(",", " ") for x in od.get("buys", [])]
+    if not lines:
+        lines = ["Ingen endringer i porteføljen dette kvartalet."]
+    headers = {"Title": "Innsideradar: kvartalets handler", "Tags": "calendar", "Priority": "high"}
+    if link:
+        headers["Click"] = link
+    try:
+        server = os.environ.get("NTFY_SERVER", "https://ntfy.sh")
+        requests.post(f"{server}/{topic}", data="\n".join(lines).encode("utf-8"), headers=headers, timeout=15)
+        return True
+    except requests.RequestException as exc:
+        log.warning("Varsling feilet: %s", exc)
+        return False
