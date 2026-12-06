@@ -69,9 +69,19 @@ class Universe:
 
     def __init__(self, store: Store, cfg: dict):
         self.cfg = cfg
-        bench = store.prices(cfg["benchmark"])
-        self.bdays = [d for d, _, _ in bench]
-        self.bench = {d: c for d, c, _ in bench}
+        bench = {d: c for d, c, _ in store.prices(cfg["benchmark"])}
+        # Før OSEBX-serien hos Yahoo starter (2013) skjøtes den med OBX (fra 2004)
+        obx = {d: c for d, c, _ in store.prices("OBX.OL")}
+        if bench and obx:
+            first = min(bench)
+            joint = next((d for d in sorted(obx) if d >= first and d in bench), None)
+            if joint:
+                k = bench[joint] / obx[joint]
+                for d, c in obx.items():
+                    if d < first:
+                        bench[d] = c * k
+        self.bench = bench
+        self.bdays = sorted(bench)
         self.px: dict[str, dict[str, tuple[float, float]]] = {}
         for (sym,) in store.conn.execute("SELECT DISTINCT symbol FROM prices WHERE symbol LIKE '%.OL' AND symbol <> ?",
                                          (cfg["benchmark"],)):
@@ -90,6 +100,17 @@ class Universe:
         if m["parking"] == "global":
             acwi = {d: c for d, c, _ in store.prices("ACWI")}
             fx = {d: c for d, c, _ in store.prices("USDNOK=X")}
+            # Før ACWI (2008): MSCI World prisindeks + ca. 2 % utbytte per år, skjøtet inn
+            msci = {d: c for d, c, _ in store.prices("^990100-USD-STRD")}
+            if acwi and msci:
+                first = min(acwi)
+                joint = next((d for d in sorted(msci) if d >= first and d in acwi), None)
+                if joint:
+                    d0 = date.fromisoformat(joint)
+                    for d, c in msci.items():
+                        if d < first:
+                            yrs = (d0 - date.fromisoformat(d)).days / 365.25
+                            acwi[d] = c * (acwi[joint] / msci[joint]) / (1.02 ** yrs)
             if acwi and fx:
                 ka, kf = sorted(acwi), sorted(fx)
                 park = {}
@@ -97,7 +118,7 @@ class Universe:
                     ia, i_f = bisect.bisect_right(ka, d) - 1, bisect.bisect_right(kf, d) - 1
                     if ia >= 0 and i_f >= 0:
                         park[d] = acwi[ka[ia]] * fx[kf[i_f]]
-                recent = [d for d in self.bdays if d >= "2021-01-01"]
+                recent = [d for d in self.bdays if d >= "2021-01-01"]  # krav: komplette data i nyere tid
                 if recent and all(d in park for d in recent):
                     # Før globale data finnes (lenge før testperioden) brukes OSEBX-serien skalert
                     first = min(park)
@@ -522,8 +543,8 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 <li><b>Antall aksjer</b> = porteføljeverdi / {{ kr(min_pos) }}, maks {{ m.max_positions }}. En aksje du eier, beholdes så lenge den er blant de {{ m.buffer|int }} × N beste. Aksjer fylles ikke opp eller trimmes.</li>
 <li><b>Sparing</b> går i et {{ parking_name }} (ingen kurtasje) og brukes ved neste handledag. Ha fond og aksjer på samme aksjesparekonto (ASK).</li>
 <li><b>Bare ASK-aksjer:</b> Selskaper hjemmehørende utenfor EØS er utelatt{% if growth_blocked %}, og Euronext Growth-aksjer tas først med fra {{ fmt_date(m.ask_growth_from) }}{% endif %}.</li>
-<li><b>Data:</b> Innsidemeldinger fra Newsweb og kurser fra Yahoo Finance{% if data_from %} fra {{ data_from }}{% endif %}. Der globale fonddata mangler (før 2008), brukes OSEBX i stedet. ASK og Euronext Growth fantes ikke hele perioden, men filteret er brukt som om det gjaldt.</li>
-<li><b>Forbehold:</b> Testperioden er kort, noen få aksjer med svært stor oppgang betyr mye, og avnoterte selskaper mangler i dataene. Modellen faller mer enn indeksen i dårlige perioder. Historisk avkastning er ingen garanti, og dette er ikke investeringsråd.</li></ul></div>
+<li><b>Data:</b> Innsidemeldinger fra Newsweb og kurser fra Yahoo Finance{% if data_from %} fra {{ data_from }}{% endif %}. Før 2008 er det globale fondet anslått med MSCI World (pluss ca. 2 % utbytte i året), og før 2013 er OSEBX erstattet med OBX. ASK og Euronext Growth fantes ikke hele perioden, men filteret er brukt som om det gjaldt.</li>
+<li><b>Forbehold:</b> Jo lenger tilbake, jo flere avnoterte og konkursrammede selskaper mangler i kursdataene. Det trekker særlig 10- og 20-årstallene opp. Noen få aksjer med svært stor oppgang betyr mye. Modellen faller mer enn indeksen i dårlige perioder. Historisk avkastning er ingen garanti, og dette er ikke investeringsråd.</li></ul></div>
 </main>
 <script>
 (function(){

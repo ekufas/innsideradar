@@ -195,7 +195,8 @@ def update(store: Store, cfg: dict, start: date, end: date | None = None,
     symbols = {yahoo_symbol(r[0], cfg.get("symbol_overrides")) for r in rows}
     # Hold også kursene for hele børsen oppdatert (brukes av momentummodellen)
     symbols |= {r[0] for r in store.conn.execute("SELECT symbol FROM price_meta WHERE missing = 0")}
-    symbols |= {"ACWI", "USDNOK=X"}  # globalt indeksfond i NOK (parkeringsplass)
+    # Globalt indeksfond i NOK (parkeringsplass) og lange referanseserier for 10–20 års historikk
+    symbols |= {"ACWI", "USDNOK=X", "OBX.OL", "^990100-USD-STRD"}
     stats["instruments"] = refresh_instruments(store)
     first = store.conn.execute("SELECT MIN(trade_date) FROM trades").fetchone()[0] or start.isoformat()
     stats["price_symbols_refreshed"] = refresh_prices(store, cfg, symbols, date.fromisoformat(first), yahoo=yahoo, full=full_prices)
