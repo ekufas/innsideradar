@@ -229,3 +229,20 @@ def test_plan_dates_and_notifications(monkeypatch):
     assert notify.send_model(mp, date(2026, 12, 10)) is None
     mp["signal_today"] = True
     assert notify.send_model(mp, date(2026, 12, 30)) == "ordre" and "KJØP X ASA" in sent[-1][1]
+
+
+def test_ask_filter_rules(tmp_path):
+    from innsideradar.model import Universe
+    cfg = load_config()
+    cfg["database"] = str(tmp_path / "db.sqlite")
+    st = Store(cfg["database"])
+    st.save_prices("OSEBX.OL", [((date(2026, 1, 1) + timedelta(days=i)).isoformat(), 1000.0, 0) for i in range(30)], "2026-12-05")
+    st.save_instruments([{"ticker": "NOR", "isin": "NO0000000001", "market": "Oslo Børs"},
+                         {"ticker": "BMU", "isin": "BMG000000001", "market": "Oslo Børs"},
+                         {"ticker": "GRO", "isin": "NO0000000002", "market": "Euronext Growth Oslo"}], "2026-12-05")
+    st.save_issuer_markets({"OLD": "MERK", "OLD2": "XOSL"})
+    U = Universe(st, cfg)
+    assert U.ask_ok("NOR.OL", "2026-12-04") and not U.ask_ok("BMU.OL", "2026-12-04")
+    assert not U.ask_ok("GRO.OL", "2026-12-30") and U.ask_ok("GRO.OL", "2027-01-04")
+    assert not U.ask_ok("OLD.OL", "2023-05-01") and U.ask_ok("OLD2.OL", "2023-05-01")   # avnotert, historikk
+    assert not U.ask_ok("OLD2.OL", "2026-12-04")                                         # avnotert = ikke kjøpbar nå

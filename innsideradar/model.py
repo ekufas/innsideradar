@@ -44,7 +44,14 @@ DEFAULTS = {
     "brokerage_pct": 0.0015,
     "brokerage_min": 29,
     "spread_pct": 0.003,
+    "ask_filter": True,
+    "ask_growth_from": "2027-01-01",
+    "ask_overrides": {},
+    "parking": "global",          # global | osebx
+    "fund_fee": 0.002,
 }
+
+EEA = set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO".split())
 
 
 def model_cfg(cfg: dict) -> dict:
@@ -66,10 +73,58 @@ class Universe:
         self.bdays = [d for d, _, _ in bench]
         self.bench = {d: c for d, c, _ in bench}
         self.px: dict[str, dict[str, tuple[float, float]]] = {}
-        for (sym,) in store.conn.execute("SELECT DISTINCT symbol FROM prices WHERE symbol <> ?", (cfg["benchmark"],)):
+        for (sym,) in store.conn.execute("SELECT DISTINCT symbol FROM prices WHERE symbol LIKE '%.OL' AND symbol <> ?",
+                                         (cfg["benchmark"],)):
             rows = store.prices(sym)
             if len(rows) > 260:
                 self.px[sym] = {d: (c, v) for d, c, v in rows}
+        self.instruments = store.instruments()
+        self.markets = store.issuer_markets()
+        upd = next(iter(self.instruments.values()), {}).get("updated") if self.instruments else None
+        # Aksjer som ikke står på dagens liste er avnotert: med i historikken, ikke kjøpbare nå
+        self.live_from = (date.fromisoformat(upd) - timedelta(days=30)).isoformat() if upd else None
+        # Parkeringsfond: globalt (ACWI omregnet til NOK) eller OSEBX
+        m = model_cfg(cfg)
+        self.parking_name = "OSEBX-indeksfond"
+        self.park = dict(self.bench)
+        if m["parking"] == "global":
+            acwi = {d: c for d, c, _ in store.prices("ACWI")}
+            fx = {d: c for d, c, _ in store.prices("USDNOK=X")}
+            if acwi and fx:
+                ka, kf = sorted(acwi), sorted(fx)
+                park = {}
+                for d in self.bdays:
+                    ia, i_f = bisect.bisect_right(ka, d) - 1, bisect.bisect_right(kf, d) - 1
+                    if ia >= 0 and i_f >= 0:
+                        park[d] = acwi[ka[ia]] * fx[kf[i_f]]
+                if len(park) > len(self.bdays) * 0.9:
+                    self.park = {d: park.get(d) for d in self.bdays}
+                    last = None
+                    for d in self.bdays:  # fyll hull
+                        last = self.park[d] = self.park[d] or last
+                    self.parking_name = "globalt indeksfond"
+
+    def ask_ok(self, sym: str, d: str) -> bool:
+        """Kan aksjen ligge på aksjesparekonto (EØS-selskap, og Growth først fra angitt dato)?"""
+        m = model_cfg(self.cfg)
+        if not m["ask_filter"]:
+            return True
+        ticker = sym[:-3] if sym.endswith(".OL") else sym
+        if ticker in (m["ask_overrides"] or {}):
+            return bool(m["ask_overrides"][ticker])
+        i = self.instruments.get(ticker)
+        if not i:
+            # Ikke på dagens liste = avnotert. Ikke kjøpbar nå; i historikken brukes markedsplass fra Newsweb.
+            if self.live_from is not None and d >= self.live_from:
+                return False
+            mk = self.markets.get(ticker, "")
+            growth = "MERK" in mk and "XOSL" not in mk and "XOAX" not in mk
+            return not (growth and d < str(m["ask_growth_from"]))
+        if (i.get("isin") or "")[:2] not in EEA:
+            return False
+        if "Growth" in (i.get("market") or "") and d < str(m["ask_growth_from"]):
+            return False
+        return True
 
     def price(self, sym: str, d: str) -> float | None:
         x = self.px.get(sym, {}).get(d)
@@ -117,7 +172,8 @@ class Candidate:
 def rank(universe: Universe, trades: list[dict], d: str, cfg: dict, names: dict[str, str] | None = None,
          price_rows=None) -> list[Candidate]:
     m = model_cfg(cfg)
-    moms = sorted((mo, s) for s in universe.px if (mo := universe.momentum(s, d, m)) is not None)
+    moms = sorted((mo, s) for s in universe.px
+                  if universe.ask_ok(s, d) and (mo := universe.momentum(s, d, m)) is not None)
     if len(moms) < 2:
         return []
     pct = {s: 100 * i / (len(moms) - 1) for i, (_, s) in enumerate(moms)}
@@ -237,13 +293,16 @@ def simulate(store: Store, cfg: dict, universe: Universe, start: str, end: str) 
         return rows_cache[s]
 
     days = [d for d in universe.bdays if start <= d <= end]
-    B = universe.bench
+    B = universe.park
     units, sh, log = 0.0, {}, []
     flows, values, unit_val, index_units, index_val = [], [], [], 0.0, []
     tw_units = 0.0  # tidsvektet: andeler i strategien
     pending = None
     costs = 0.0
     for i, d in enumerate(days):
+        if i:
+            units *= 1 - m["fund_fee"] / 252
+            index_units *= 1 - m["fund_fee"] / 252
         val = units * B[d] + sum(n * (universe.last_price(s, d) or 0) for s, n in sh.items())
         if i == 0 or d[:7] != days[i - 1][:7]:
             nav = val / tw_units if tw_units else 1.0
@@ -368,7 +427,7 @@ tr.zone-buy td:first-child{box-shadow:inset 3px 0 var(--buy)}tr.zone-keep td:fir
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tile{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.tile .k{font-size:13px;color:var(--text-secondary)}
 .tile .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.tile .s{font-size:13px;color:var(--text-secondary)}
-.card{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;position:relative}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;position:relative}#plot{width:100%;overflow:hidden}#plot svg{display:block;max-width:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text-secondary);margin:0 0 6px}
 .legend i{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:6px}
 .axis text{fill:var(--text-secondary);font-size:11px}.gridl{stroke:var(--grid)}
@@ -435,16 +494,16 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 <p style="margin:-4px 0 10px;font-size:14px;color:var(--text-secondary)">Spar {{ kr(saving) }} i måneden fra {{ fmt_date(sim.days[0]) }}, med alle regler, kurtasje og spread</p>
 <div class="tiles">
  <div class="tile"><div class="k">Med modellen</div><div class="v">{{ kr(sim['values'][-1]) }}</div><div class="s">{{ pct(irr_model) }} per år</div></div>
- <div class="tile"><div class="k">Bare indeksfond</div><div class="v">{{ kr(sim.index_values[-1]) }}</div><div class="s">{{ pct(irr_index) }} per år</div></div>
+ <div class="tile"><div class="k">Bare {{ parking_name }}</div><div class="v">{{ kr(sim.index_values[-1]) }}</div><div class="s">{{ pct(irr_index) }} per år</div></div>
  <div class="tile"><div class="k">Innbetalt</div><div class="v">{{ kr(contrib) }}</div><div class="s">{{ n_buys }} kjøp · {{ n_sells }} salg</div></div>
- <div class="tile"><div class="k">Største fall</div><div class="v">{{ pct(mdd_model) }}</div><div class="s">Indeksfond: {{ pct(mdd_index) }}</div></div>
+ <div class="tile"><div class="k">Største fall</div><div class="v">{{ pct(mdd_model) }}</div><div class="s">{{ parking_name|capitalize }}: {{ pct(mdd_index) }}</div></div>
 </div>
 <div class="card" id="chart">
- <div class="legend"><span><i style="border-color:var(--series-1)"></i>Modellen</span><span><i style="border-color:var(--bench);border-top-style:dashed"></i>Indeksfond (OSEBX)</span></div>
+ <div class="legend"><span><i style="border-color:var(--series-1)"></i>Modellen</span><span><i style="border-color:var(--bench);border-top-style:dashed"></i>Bare {{ parking_name }}</span></div>
  <div id="plot"></div><div class="tip" id="tip"></div>
 </div>
 <details><summary>År for år</summary><div class="scroll" style="margin-top:8px"><table>
-<tr><th>År</th><th class="n">Modellen</th><th class="n">OSEBX</th></tr>
+<tr><th>År</th><th class="n">Modellen</th><th class="n">{{ parking_name|capitalize }}</th></tr>
 {% for y, a, b in yearly %}<tr><td>{{ y }}</td><td class="n {{ 'pos' if a > 0 else 'neg' }}">{{ pct(a) }}</td><td class="n {{ 'pos' if b > 0 else 'neg' }}">{{ pct(b) }}</td></tr>{% endfor %}
 </table></div></details>
 <details><summary>Alle handler i testen ({{ sim.log|length }})</summary><div class="scroll" style="margin-top:8px"><table>
@@ -457,19 +516,20 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 <li><b>Score</b> = momentum (kursutvikling siste 12 mnd utenom siste måned, som persentil 0–100) + inntil {{ m.weight_insider }} poeng for innsidekjøp − {{ m.net_sell_penalty }} ved netto innsidesalg. Bare aksjer over {{ m.min_price|int }} kr med mer enn {{ kr(m.min_avg_daily_value) }} i daglig omsetning.</li>
 <li><b>Handler kun fire ganger i året</b>, første handelsdag etter siste handelsdag i {{ months }}.</li>
 <li><b>Antall aksjer</b> = porteføljeverdi / {{ kr(min_pos) }}, maks {{ m.max_positions }}. En aksje du eier, beholdes så lenge den er blant de {{ m.buffer|int }} × N beste. Aksjer fylles ikke opp eller trimmes.</li>
-<li><b>Sparing</b> går i et indeksfond (ingen kurtasje) og brukes ved neste handledag. Ha fond og aksjer på samme ASK.</li>
+<li><b>Sparing</b> går i et {{ parking_name }} (ingen kurtasje) og brukes ved neste handledag. Ha fond og aksjer på samme aksjesparekonto (ASK).</li>
+<li><b>Bare ASK-aksjer:</b> Selskaper hjemmehørende utenfor EØS er utelatt{% if growth_blocked %}, og Euronext Growth-aksjer tas først med fra {{ fmt_date(m.ask_growth_from) }}{% endif %}.</li>
 <li><b>Forbehold:</b> Testperioden er kort, noen få aksjer med svært stor oppgang betyr mye, og avnoterte selskaper mangler i dataene. Modellen faller mer enn indeksen i dårlige perioder. Historisk avkastning er ingen garanti, og dette er ikke investeringsråd.</li></ul></div>
 </main>
 <script>
 (function(){
  const D = {{ data_json }};
  const plot = document.getElementById('plot'), tip = document.getElementById('tip'), card = document.getElementById('chart'), NS = 'http://www.w3.org/2000/svg';
- const S = [['a','var(--series-1)','','Modellen'],['b','var(--bench)','5 4','Indeksfond']];
+ const S = [['a','var(--series-1)','','Modellen'],['b','var(--bench)','5 4',D.parking]];
  const kr = v => Math.round(v).toLocaleString('nb-NO') + ' kr';
  function el(t, a, p){ const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
  function draw(){
   plot.innerHTML = '';
-  const W = plot.clientWidth, nar = W < 500, H = nar ? 240 : 300, L = 46, R = nar ? 50 : 60, T = 10, B = 24, pw = W - L - R, ph = H - T - B, n = D.days.length;
+  const W = Math.floor(plot.getBoundingClientRect().width), nar = W < 500, H = nar ? 240 : 300, L = 46, R = nar ? 50 : 60, T = 10, B = 24, pw = W - L - R, ph = H - T - B, n = D.days.length;
   const hi = Math.max(...D.a, ...D.b) * 1.05;
   const x = i => L + i * pw / (n - 1), y = v => T + (hi - v) / hi * ph;
   const svg = el('svg', {width: W, height: H}, plot), g = el('g', {'class': 'axis'}, svg);
@@ -602,7 +662,7 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
         if d in flow_days:
             acc += m["monthly_saving"]
         contrib_series.append(acc)
-    nav, bench = sim["nav"], [U.bench[d] for d in sim["days"]]
+    nav, bench = sim["nav"], [U.park[d] for d in sim["days"]]
     ym, yb = _yearly(nav, sim["days"]), _yearly(bench, sim["days"])
     edit_url = f"https://github.com/{repo}/edit/main/portfolio.yaml" if repo else "portfolio.yaml"
 
@@ -617,7 +677,7 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
                        weekday=lambda d: WEEKDAYS[d.weekday()],
                        fmt_short=lambda d: f"{WEEKDAYS[d.weekday()][:3].lower()} {d.day}.{d.month}.")
     data = {"days": sim["days"], "a": [round(v) for v in sim["values"]],
-            "b": [round(v) for v in sim["index_values"]], "c": contrib_series}
+            "b": [round(v) for v in sim["index_values"]], "c": contrib_series, "parking": U.parking_name.capitalize()}
     keep_n = int(od["n"] * m["buffer"])
     html = env.from_string(PAGE).render(
         as_of=as_of, next_reb=pdates["signal"], trade_day=pdates["trade"], prep_day=pdates["prep"],
@@ -631,6 +691,7 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
         n_sells=sum(t["action"] == "sell" for t in sim["log"]),
         yearly=[(y, ym[y], yb[y]) for y in ym], mdd_model=_mdd(nav), mdd_index=_mdd(bench),
         m=m, months=", ".join(MONTH_NAMES[i - 1] for i in m["rebalance_months"]),
+        parking_name=U.parking_name, growth_blocked=as_of < str(m["ask_growth_from"]) or today.isoformat() < str(m["ask_growth_from"]),
         data_json=Markup(json.dumps(data)))
     out_dir = Path(cfg["reports_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)

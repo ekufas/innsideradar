@@ -50,6 +50,17 @@ CREATE TABLE IF NOT EXISTS price_meta (
     last_fetch  TEXT,
     missing     INTEGER DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS instruments (
+    ticker   TEXT PRIMARY KEY,
+    name     TEXT,
+    isin     TEXT,
+    market   TEXT,
+    updated  TEXT
+);
+CREATE TABLE IF NOT EXISTS issuer_markets (
+    ticker   TEXT PRIMARY KEY,
+    markets  TEXT
+);
 CREATE TABLE IF NOT EXISTS signals (
     run_date     TEXT NOT NULL,
     issuer_sign  TEXT NOT NULL,
@@ -186,6 +197,21 @@ class Store:
     def first_price_date(self, symbol: str) -> str | None:
         r = self.conn.execute("SELECT MIN(date) FROM prices WHERE symbol=?", (symbol,)).fetchone()
         return r[0] if r else None
+
+    # -- instrumenter (ISIN og markedsplass, for ASK-filter) -----------------
+    def save_instruments(self, rows: list[dict], updated: str) -> None:
+        self.conn.executemany(
+            "INSERT OR REPLACE INTO instruments(ticker, name, isin, market, updated) VALUES (?,?,?,?,?)",
+            [(r["ticker"], r.get("name"), r.get("isin"), r.get("market"), updated) for r in rows])
+
+    def save_issuer_markets(self, pairs: dict[str, str]) -> None:
+        self.conn.executemany("INSERT OR REPLACE INTO issuer_markets(ticker, markets) VALUES (?,?)", list(pairs.items()))
+
+    def issuer_markets(self) -> dict[str, str]:
+        return {r[0]: r[1] or "" for r in self.conn.execute("SELECT ticker, markets FROM issuer_markets")}
+
+    def instruments(self) -> dict[str, dict]:
+        return {r["ticker"]: dict(r) for r in self.conn.execute("SELECT * FROM instruments")}
 
     # -- signaler ------------------------------------------------------------
     def save_signals(self, run_date: str, ranked: list[dict]) -> None:

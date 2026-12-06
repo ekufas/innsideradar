@@ -51,6 +51,11 @@ def fetch_messages(store: Store, cfg: dict, start: date, end: date,
                    client: NewswebClient | None = None, workers: int = 6) -> dict:
     client = client or NewswebClient()
     listing = client.list_messages(start, end)
+    # Markedsplass per utsteder (Oslo Børs / Expand / Growth) – brukes av ASK-filteret
+    mk = {m.get("issuerSign"): ",".join(m.get("markets") or []) for m in listing if m.get("issuerSign") and m.get("markets")}
+    if mk:
+        with store.tx():
+            store.save_issuer_markets(mk)
     known = store.known_message_ids()
     new = [m for m in listing if int(m["messageId"]) not in known]
     log.info("%d meldinger i perioden, %d nye", len(listing), len(new))
@@ -150,6 +155,37 @@ def refresh_prices(store: Store, cfg: dict, symbols: set[str], history_start: da
     return len(todo)
 
 
+EURONEXT_CSV = "https://live.euronext.com/en/pd_es/data/stocks/download?mics=XOSL%2CMERK%2CXOAS"
+
+
+def refresh_instruments(store: Store, session=None) -> int:
+    """ISIN og markedsplass for alle aksjer på Oslo Børs, Expand og Growth (Euronext sin aksjeliste)."""
+    import csv
+    import io
+
+    import requests
+
+    s = session or requests.Session()
+    try:
+        r = s.post(EURONEXT_CSV, timeout=60, headers={"User-Agent": "Mozilla/5.0"},
+                   data={"args[initialLetter]": "", "args[fe_type]": "csv", "args[fe_decimal_separator]": ".",
+                         "args[fe_date_format]": "d/m/Y"})
+        r.raise_for_status()
+        rows = list(csv.DictReader(io.StringIO(r.content.decode("utf-8-sig", errors="replace")), delimiter=";"))
+    except Exception as exc:
+        log.warning("Kunne ikke hente instrumentliste fra Euronext: %s", exc)
+        return 0
+    out = [{"ticker": (x.get("Symbol") or "").strip(), "name": x.get("Name"), "isin": (x.get("ISIN") or "").strip(),
+            "market": x.get("Market")} for x in rows if len((x.get("ISIN") or "").strip()) == 12]
+    if len(out) < 100:  # sannsynligvis feil format – ikke overskriv
+        log.warning("Instrumentlisten så feil ut (%d rader) – beholder forrige", len(out))
+        return 0
+    with store.tx():
+        store.conn.execute("DELETE FROM instruments")
+        store.save_instruments(out, date.today().isoformat())
+    return len(out)
+
+
 def update(store: Store, cfg: dict, start: date, end: date | None = None,
            client: NewswebClient | None = None, yahoo: YahooPrices | None = None,
            full_prices: bool = False) -> dict:
@@ -159,6 +195,8 @@ def update(store: Store, cfg: dict, start: date, end: date | None = None,
     symbols = {yahoo_symbol(r[0], cfg.get("symbol_overrides")) for r in rows}
     # Hold også kursene for hele børsen oppdatert (brukes av momentummodellen)
     symbols |= {r[0] for r in store.conn.execute("SELECT symbol FROM price_meta WHERE missing = 0")}
+    symbols |= {"ACWI", "USDNOK=X"}  # globalt indeksfond i NOK (parkeringsplass)
+    stats["instruments"] = refresh_instruments(store)
     first = store.conn.execute("SELECT MIN(trade_date) FROM trades").fetchone()[0] or start.isoformat()
     stats["price_symbols_refreshed"] = refresh_prices(store, cfg, symbols, date.fromisoformat(first), yahoo=yahoo, full=full_prices)
     with store.tx():
