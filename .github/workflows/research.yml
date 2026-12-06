@@ -1,0 +1,28 @@
+name: Forskningsdata
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas lxml requests
+      - run: python research/fetch_research_data.py
+      - name: Lagre på grenen research-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd research_out
+          git init -q -b research-data
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "Forskningsdata $(date -u +%F)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" research-data
