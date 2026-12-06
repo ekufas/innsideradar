@@ -76,7 +76,7 @@ model:
   ask_filter: true
   ask_growth_from: "2027-01-01"
   ask_overrides: {}           # f.eks. {"ABC": true} hvis du vet at et selskap likevel kan ligge på ASK
-  parking: global             # global (globalt indeksfond i NOK) | osebx
+  parking: osebx              # osebx (norsk indeksfond, f.eks. Nordnet Norge Indeks) | global
   fund_fee: 0.002             # årlig forvaltningshonorar i indeksfondet
 
 # Valgfri tolking med Claude for meldinger regex-parseren ikke forstår.

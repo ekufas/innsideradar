@@ -108,6 +108,18 @@ def cmd_universe(args, cfg, store):
     print(f"Kurser hentet for {n} symboler · {with_data} symboler med kursdata totalt")
 
 
+def cmd_notify_test(args, cfg, store):
+    """Send et testvarsel til ntfy-emnet i NTFY_TOPIC."""
+    from . import notify
+
+    if not os.environ.get("NTFY_TOPIC"):
+        sys.exit("NTFY_TOPIC er ikke satt")
+    ok = notify._post("Innsideradar: testvarsel", "Varslene virker! Du får varsel en uke før hver handledag "
+                      "og kvelden før med de endelige ordrene.", os.environ.get("REPORT_URL"), "white_check_mark")
+    print("Testvarsel sendt" if ok else "Testvarsel feilet")
+    sys.exit(0 if ok else 1)
+
+
 def cmd_backtest(args, cfg, store):
     from .backtest import format_backtest, run_backtest
 
@@ -182,6 +194,13 @@ def cmd_doctor(args, cfg, store):
     else:
         ok = False
         print(f"✗ Yahoo: fikk ingen kurser for {cfg['benchmark']}")
+    if os.environ.get("NTFY_TOPIC"):
+        from .notify import _post
+        ok_n = _post("Innsideradar: testvarsel", "Varslene virker. Neste varsel kommer en uke før handledagen.",
+                     os.environ.get("REPORT_URL"), "white_check_mark")
+        print("✓ Testvarsel sendt til ntfy" if ok_n else "✗ Testvarsel feilet")
+    else:
+        print("  NTFY_TOPIC er ikke satt – ingen varsler")
     n = store.conn.execute("SELECT COUNT(*) FROM trades").fetchone()[0]
     unparsed = store.conn.execute("SELECT COUNT(*) FROM messages WHERE parser='none'").fetchone()[0]
     total = store.conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
@@ -228,6 +247,7 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(func=cmd_show)
 
     sub.add_parser("reparse", help="tolk lagrede meldinger på nytt").set_defaults(func=cmd_reparse)
+    sub.add_parser("notify-test", help="send et testvarsel (ntfy)").set_defaults(func=cmd_notify_test)
     sub.add_parser("doctor", help="sjekk datakildene").set_defaults(func=cmd_doctor)
 
     args = ap.parse_args(argv)

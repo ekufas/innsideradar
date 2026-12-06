@@ -9,7 +9,7 @@ on:
         description: "Hva skal kjøres?"
         default: run
         type: choice
-        options: [run, backfill, backtest, reparse, universe, doctor]
+        options: [run, varseltest, backfill, backtest, reparse, universe, doctor]
       period:
         description: "Rapport (auto = dag/uke/måned/år etter dato)"
         default: auto
@@ -63,6 +63,10 @@ jobs:
         if: env.ACTION == 'doctor'
         run: python -m innsideradar doctor
 
+      - name: Send testvarsel
+        if: env.ACTION == 'varseltest'
+        run: python -m innsideradar notify-test
+
       - name: Hent historikk
         if: env.ACTION == 'backfill'
         run: |
@@ -89,7 +93,7 @@ jobs:
         run: python -m innsideradar run --period "${{ inputs.period || 'auto' }}"
 
       - name: Lagre database og rapporter (grenen data)
-        if: env.ACTION != 'doctor'
+        if: env.ACTION != 'doctor' && env.ACTION != 'varseltest'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -105,9 +109,9 @@ jobs:
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
 
       - uses: actions/upload-pages-artifact@v3
-        if: vars.PUBLISH_PAGES == 'true' && env.ACTION != 'doctor'
+        if: vars.PUBLISH_PAGES == 'true' && env.ACTION != 'doctor' && env.ACTION != 'varseltest'
         with:
           path: reports
 
       - uses: actions/deploy-pages@v4
-        if: vars.PUBLISH_PAGES == 'true' && env.ACTION != 'doctor'
+        if: vars.PUBLISH_PAGES == 'true' && env.ACTION != 'doctor' && env.ACTION != 'varseltest'
