@@ -67,8 +67,8 @@ jobs:
         if: env.ACTION == 'backfill'
         run: |
           python -m innsideradar backfill --from "${{ inputs.from_date }}"
+          python -m innsideradar universe --from "${{ inputs.from_date }}"
           python -m innsideradar report --period weekly
-          python -m innsideradar backtest || true
 
       - name: Backtest
         if: env.ACTION == 'backtest'
