@@ -463,8 +463,30 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 .seg{display:flex;background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:transparent;color:var(--text-primary);font:inherit;font-size:14px;font-weight:600;padding:7px 0;border-radius:7px;cursor:pointer}
 .seg button.on{background:var(--accent);color:#fff}
+.runbar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);margin:-6px 0 12px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bench);display:inline-block}.dot.ok{background:var(--buy)}.dot.run{background:#e0a020;animation:pulse 1s infinite}.dot.err{background:var(--sell)}
+@keyframes pulse{50%{opacity:.3}}
+.mini{border:1px solid var(--line);background:var(--surface-1);color:var(--accent);font:inherit;font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;cursor:pointer}
+.mini.hl{background:var(--accent);color:#fff;border-color:var(--accent)}
+.act{margin-top:8px;border:1px solid var(--line);background:var(--bg);color:var(--text-primary);font:inherit;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer}
+.order.buy .act{border-color:var(--buy);color:var(--buy)}.order.sell .act{border-color:var(--sell);color:var(--sell)}
+.steps .act{margin:4px 0 0;background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+.pf{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pf label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.pf input,.dlg input{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text-primary);width:140px;text-align:right}
+.pf .row{display:flex;gap:8px;align-items:center;padding:4px 0}.pf .row input.tk-in{width:90px;text-align:left;text-transform:uppercase}
+.pf input,.dlg input{box-sizing:border-box}.pf .row input.n-in{flex:1;width:auto;min-width:0}.pf .rm{border:0;background:none;color:var(--sell);font-size:18px;cursor:pointer}
+.btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btn2{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.btn2.sec{background:var(--bg);color:var(--text-primary);border:1px solid var(--line)}
+.dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.dlg{background:var(--surface-1);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 18px 22px}
+.dlg h3{margin:0 0 4px;font-size:17px}.dlg p{margin:0 0 10px;font-size:13px;color:var(--text-secondary)}
+.dlg label{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;display:none;z-index:30;max-width:92%}
+.conn{font-size:14px}.conn ol{padding-left:18px;margin:6px 0}.conn li{margin:3px 0}
 </style></head><body class="viz-root"><main>
-<div class="brand"><b>Innsideradar</b><span>Momentum + innsidekjøp · data {{ fmt_date(as_of) }}</span></div>
+<div class="brand"><b>Innsideradar</b><span>Momentum + innsidekjøp · kursdata til og med {{ fmt_date(as_of) }}</span></div>
+<div class="runbar"><span class="dot" id="run-dot"></span><span id="run-status">Siden ble laget {{ generated_label }}</span>{% if repo %}<button class="mini" id="run-now">Kjør modellen nå</button>{% endif %}</div>
 
 <section class="hero">
  <div class="lab">{{ 'Handledag' if trade_now else 'Neste handledag' }}</div>
@@ -472,7 +494,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
  <div class="cd">{% if trade_now %}Gjennomfør ordrene under i dag.{% elif days_left == 1 %}I morgen{% else %}Om {{ days_left }} dager{% endif %}</div>
  <div class="status">{% if trade_now %}Endelige ordre{% elif days_left <= 7 %}Snart – ordrene kan fortsatt endre seg litt{% else %}Foreløpige ordre – listen oppdateres daglig{% endif %}</div>
  <ul class="steps">
-  <li><b>{{ fmt_short(prep_day) }}</b><span>Selg ca. {{ kr(need_from_fund) if need_from_fund > 0 else '0 kr' }} i indeksfondet, så pengene er klare.</span></li>
+  <li><b>{{ fmt_short(prep_day) }}</b><span>Selg ca. {{ kr(need_from_fund) if need_from_fund > 0 else '0 kr' }} i indeksfondet, så pengene er klare.{% if repo %}<br><button class="act" data-kind="fund" data-amount="{{ need_from_fund|round|int }}">Registrer fondssalg</button>{% endif %}</span></li>
   <li><b>{{ fmt_short(trade_day) }}</b><span>{% if od.sells %}Selg {{ od.sells|length }}, kjøp{% else %}Kjøp{% endif %} {{ od.buys|length }} aksje{{ 'r' if od.buys|length != 1 }} (limitordre). Oppdater porteføljen etterpå.</span></li>
   <li><b>Hver måned</b><span>Spar {{ kr(saving) }} i indeksfondet. Ingen andre handler.</span></li>
  </ul>
@@ -490,6 +512,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
  <div class="sub">{% if b.shares %}ca. {{ b.shares }} aksjer à {{ nok_price(b.price) }} · {% endif %}#{{ c.rank }} på listen · score {{ "%.0f"|format(c.score) }}</div>
  <ul class="why"><li>Kurs siste 12 mnd: {{ pct(c.momentum) }} (bedre enn {{ "%.0f"|format(c.momentum_pct) }} % av børsen)</li>
  {% for r in c.reasons[:2] %}<li>{{ r }}</li>{% endfor %}{% if not c.reasons %}<li>Ingen innsidekjøp siste {{ window }} dager</li>{% endif %}</ul>
+ {% if repo and not example %}<button class="act" data-kind="buy" data-ticker="{{ b.ticker }}" data-name="{{ b.name }}" data-shares="{{ b.shares or '' }}" data-amount="{{ b.amount|round|int }}">✓ Registrer kjøp</button>{% endif %}
 </div>{% else %}<div class="empty">Ingen nye kjøp {{ 'nå' if trade_now else 'denne gangen' }}{% if od.total < min_pos %} – porteføljen må være minst {{ kr(min_pos) }} før første kjøp{% endif %}.</div>{% endfor %}
 
 <h2><span class="pill sell">SELG</span> Anbefalt solgt <span class="cnt">{{ od.sells|length }}</span></h2>
@@ -497,6 +520,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 <div class="order sell">
  <div class="top"><div><span class="nm">{{ names.get(s.ticker, s.ticker) }}</span> <span class="tk">{{ s.ticker }}</span></div><div class="amt">{{ "%.0f"|format(s.shares) }} aksjer</div></div>
  <div class="sub">ca. {{ kr(s.value) }} · {% if c %}#{{ c.rank }} på listen – utenfor de {{ keep_n }} beste{% else %}oppfyller ikke lenger kravene (likviditet/kurs){% endif %}</div>
+ {% if repo %}<button class="act" data-kind="sell" data-ticker="{{ s.ticker }}" data-name="{{ names.get(s.ticker, s.ticker) }}" data-shares="{{ s.shares|round|int }}" data-amount="{{ s.value|round|int }}">✓ Registrer salg</button>{% endif %}
 </div>{% else %}<div class="empty">{{ 'Ingen salg – du eier ingen aksjer ennå.' if not holdings else 'Ingen salg – alle aksjene dine er fortsatt blant de ' ~ keep_n ~ ' beste.' }}</div>{% endfor %}
 
 {% if od.keep %}
@@ -505,6 +529,39 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 {% endif %}
 
 <p style="font-size:13px;color:var(--text-secondary);margin-top:10px">Portefølje {{ kr(od.total) }} → {{ od.n }} aksje{{ 'r' if od.n != 1 }} à ca. {{ kr(od.target) }}. Igjen i indeksfondet etter handel: {{ kr(od.left_in_fund) }}. {% if not example %}<a href="{{ edit_url }}">Oppdater portefølje</a>{% endif %}</p>
+
+{% if repo %}
+<h2>Min portefølje</h2>
+<div class="pf" id="pf">
+ <div id="pf-conn" class="conn" style="display:none">
+  <b>Koble til GitHub (én gang)</b> – da kan du registrere handler og oppdatere porteføljen her, og starte modellen.
+  <ol>
+   <li>Åpne <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a>.</li>
+   <li>Navn: <i>innsideradar</i>, utløp: 1 år, Repository access: <i>Only select repositories</i> → <i>{{ repo }}</i>.</li>
+   <li>Permissions → Repository: <i>Contents: Read and write</i> og <i>Actions: Read and write</i>. Trykk <i>Generate token</i>.</li>
+   <li>Kopier tokenet og lim det inn her. Det lagres bare i denne nettleseren.</li>
+  </ol>
+  <label>Token <input id="tok" type="password" placeholder="github_pat_..." style="width:62%;text-align:left"></label>
+  <div class="btnrow"><button class="btn2" id="tok-save">Koble til</button></div>
+ </div>
+ <div id="pf-edit">
+  <label>Indeksfond (kr) <input id="pf-fund" inputmode="numeric"></label>
+  <label>Kontanter (kr) <input id="pf-cash" inputmode="numeric"></label>
+  <div style="font-size:13px;color:var(--text-secondary);margin-top:6px">Aksjer (ticker og antall)</div>
+  <div id="pf-rows"></div>
+  <div class="btnrow"><button class="btn2 sec" id="pf-add">+ Legg til aksje</button><button class="btn2" id="pf-save">Lagre portefølje</button></div>
+  <div style="font-size:12px;color:var(--text-secondary);margin-top:8px" id="pf-meta"></div>
+ </div>
+</div>
+<div class="dlg-bg" id="dlg-bg"><div class="dlg">
+ <h3 id="dlg-title"></h3><p id="dlg-text"></p>
+ <label id="dlg-tk-row">Ticker <input id="dlg-tk" style="text-transform:uppercase"></label>
+ <label id="dlg-n-row">Antall aksjer <input id="dlg-n" inputmode="numeric"></label>
+ <label>Beløp (kr) <input id="dlg-amt" inputmode="numeric"></label>
+ <div class="btnrow"><button class="btn2" id="dlg-ok">Lagre</button><button class="btn2 sec" id="dlg-cancel">Avbryt</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+{% endif %}
 
 <h2>Listen akkurat nå</h2>
 <div class="scroll"><table>
@@ -545,6 +602,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 <li><b>Bare ASK-aksjer:</b> Selskaper hjemmehørende utenfor EØS er utelatt{% if growth_blocked %}, og Euronext Growth-aksjer tas først med fra {{ fmt_date(m.ask_growth_from) }}{% endif %}.</li>
 <li><b>Data:</b> Innsidemeldinger fra Newsweb og kurser fra Yahoo Finance{% if data_from %} fra {{ data_from }}{% endif %}. Før 2008 er det globale fondet anslått med MSCI World (pluss ca. 2 % utbytte i året), og før 2013 er OSEBX erstattet med OBX. ASK og Euronext Growth fantes ikke hele perioden, men filteret er brukt som om det gjaldt.</li>
 <li><b>Forbehold:</b> Jo lenger tilbake, jo flere avnoterte og konkursrammede selskaper mangler i kursdataene. Det trekker særlig 10- og 20-årstallene opp. Noen få aksjer med svært stor oppgang betyr mye. Modellen faller mer enn indeksen i dårlige perioder. Historisk avkastning er ingen garanti, og dette er ikke investeringsråd.</li></ul></div>
+{% if repo %}<details style="margin-top:14px"><summary>Innstillinger</summary><div class="btnrow"><button class="btn2 sec" id="tok-forget">Koble fra GitHub på denne enheten</button></div></details>{% endif %}
 </main>
 <script>
 (function(){
@@ -608,7 +666,158 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
  select(P.default);
  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
 })();
-</script></body></html>"""
+</script>
+{% if repo %}<script>
+(function(){
+ const REPO = {{ repo_json }}, WF = 'innsideradar.yml', EMBED = {{ pf_json }};
+ const $ = id => document.getElementById(id);
+ const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+ let token = store.get('ir_token'), sha = null, PF = null;
+ const toast = (msg, ms = 3500) => { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); };
+ const num = v => { const x = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isNaN(x) ? 0 : x; };
+ const kr = v => Math.round(v).toLocaleString('nb-NO') + ' kr';
+ async function api(path, opts = {}){
+  const h = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'};
+  if (token) h['Authorization'] = 'Bearer ' + token;
+  if (opts.body) h['Content-Type'] = 'application/json';
+  const r = await fetch('https://api.github.com/repos/' + REPO + path, {...opts, headers: h, cache: 'no-store'});
+  if (!r.ok && r.status !== 204) { let m = r.status + ''; try { m += ' ' + (await r.json()).message; } catch(e){} throw new Error(m); }
+  return r.status === 204 ? null : r.json();
+ }
+ // ---------- YAML (enkelt format for portfolio.yaml)
+ function parseYaml(txt){
+  const pf = {index_fund_value: 0, cash: 0, holdings: {}}; let inH = false;
+  txt.split('\n').forEach(line => {
+   const l = line.replace(/#.*$/, '').replace(/\s+$/, ''); if (!l.trim()) return;
+   const m = l.match(/^(\s*)([A-Za-z0-9_.\-]+)\s*:\s*(.*)$/); if (!m) return;
+   const [, ind, key, val] = m;
+   if (!ind.length) {
+    inH = key === 'holdings';
+    if (key === 'holdings' && val.trim().startsWith('{')) {
+     val.replace(/[{}]/g, '').split(',').forEach(p => { const [a, b] = p.split(':'); if (a && a.trim()) pf.holdings[a.trim().toUpperCase()] = num(b); });
+    } else if (key !== 'holdings') pf[key] = num(val);
+   } else if (inH) pf.holdings[key.toUpperCase()] = num(val);
+  });
+  return pf;
+ }
+ function toYaml(pf){
+  const h = Object.entries(pf.holdings).filter(([t, n]) => t && n > 0);
+  return '# Din portefølje – oppdateres fra nettsiden eller her.\n' +
+   '# index_fund_value: verdien av indeksfondet (parkeringsplassen), cash: ledige penger, holdings: ticker: antall aksjer\n\n' +
+   'index_fund_value: ' + Math.round(pf.index_fund_value) + '\n' + 'cash: ' + Math.round(pf.cash) + '\n\n' +
+   (h.length ? 'holdings:\n' + h.map(([t, n]) => '  ' + t + ': ' + Math.round(n)).join('\n') + '\n' : 'holdings: {}\n');
+ }
+ const b64d = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+ const b64e = s => btoa(unescape(encodeURIComponent(s)));
+ async function loadPF(){
+  try { const r = await api('/contents/portfolio.yaml?ref=main'); sha = r.sha; PF = parseYaml(b64d(r.content)); }
+  catch(e){ PF = PF || JSON.parse(JSON.stringify(EMBED)); }
+  renderPF();
+ }
+ async function savePF(msg, rerun = true){
+  if (!token) { showConn(); toast('Koble til GitHub først'); return false; }
+  try {
+   if (!sha) { const r = await api('/contents/portfolio.yaml?ref=main'); sha = r.sha; }
+   const r = await api('/contents/portfolio.yaml', {method: 'PUT', body: JSON.stringify({message: msg, content: b64e(toYaml(PF)), sha, branch: 'main'})});
+   sha = r.content.sha; renderPF();
+   toast(rerun ? 'Lagret ✓ – oppdaterer modellen' : 'Lagret ✓ – trykk «Kjør modellen nå» når du er ferdig, så oppdateres anbefalingene', rerun ? 3500 : 6000);
+   if (rerun) runNow(true); else { const rn = $('run-now'); if (rn) rn.classList.add('hl'); }
+   return true;
+  } catch(e){ toast('Kunne ikke lagre: ' + e.message, 6000); if (String(e.message).startsWith('409')) { sha = null; } return false; }
+ }
+ // ---------- porteføljeskjema
+ function renderPF(){
+  if (!PF) return;
+  $('pf-fund').value = Math.round(PF.index_fund_value); $('pf-cash').value = Math.round(PF.cash);
+  const rows = $('pf-rows'); rows.innerHTML = '';
+  Object.entries(PF.holdings).forEach(([t, n]) => addRow(t, n));
+  if (!Object.keys(PF.holdings).length) rows.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);padding:4px 0" id="pf-none">Ingen aksjer ennå.</div>';
+  $('pf-meta').textContent = token ? 'Koblet til GitHub · lagres i portfolio.yaml' : 'Ikke koblet til GitHub';
+ }
+ function addRow(t = '', n = ''){
+  const none = $('pf-none'); if (none) none.remove();
+  const d = document.createElement('div'); d.className = 'row';
+  d.innerHTML = '<input class="tk-in" placeholder="TICKER" value="' + t + '"><input class="n-in" inputmode="numeric" placeholder="antall" value="' + (n === '' ? '' : Math.round(n)) + '"><button class="rm" title="Fjern">×</button>';
+  d.querySelector('.rm').onclick = () => d.remove();
+  $('pf-rows').appendChild(d);
+ }
+ function readForm(){
+  PF.index_fund_value = num($('pf-fund').value); PF.cash = num($('pf-cash').value); PF.holdings = {};
+  document.querySelectorAll('#pf-rows .row').forEach(r => { const t = r.querySelector('.tk-in').value.trim().toUpperCase(), n = num(r.querySelector('.n-in').value); if (t && n > 0) PF.holdings[t] = (PF.holdings[t] || 0) + n; });
+ }
+ $('pf-add').onclick = () => addRow();
+ $('pf-save').onclick = () => { readForm(); savePF('Portefølje oppdatert fra nettsiden', false); };
+ // ---------- tilkobling
+ function showConn(){ $('pf-conn').style.display = 'block'; }
+ if (!token) showConn();
+ $('tok-save').onclick = async () => {
+  token = $('tok').value.trim(); if (!token) return;
+  try { await api(''); store.set('ir_token', token); $('pf-conn').style.display = 'none'; toast('Koblet til ✓'); loadPF(); }
+  catch(e){ token = null; toast('Tokenet virket ikke: ' + e.message, 6000); }
+ };
+ const fg = $('tok-forget'); if (fg) fg.onclick = () => { store.del('ir_token'); token = null; showConn(); renderPF(); toast('Koblet fra'); };
+ // ---------- registrer handler
+ let pending = null;
+ document.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.kind; pending = {kind: k, ticker: b.dataset.ticker || ''};
+  $('dlg-title').textContent = k === 'buy' ? 'Registrer kjøp' : k === 'sell' ? 'Registrer salg' : 'Registrer fondssalg';
+  $('dlg-text').textContent = k === 'buy' ? (b.dataset.name + ' – juster til det du faktisk kjøpte. Beløpet trekkes fra kontanter, deretter fra fondet.') :
+   k === 'sell' ? (b.dataset.name + ' – juster til det du faktisk solgte. Beløpet legges til kontanter.') : 'Beløpet flyttes fra indeksfondet til kontanter.';
+  $('dlg-tk-row').style.display = k === 'fund' ? 'none' : 'flex'; $('dlg-n-row').style.display = k === 'fund' ? 'none' : 'flex';
+  $('dlg-tk').value = pending.ticker; $('dlg-n').value = b.dataset.shares || ''; $('dlg-amt').value = b.dataset.amount || '';
+  $('dlg-bg').style.display = 'flex';
+ }));
+ $('dlg-cancel').onclick = () => { $('dlg-bg').style.display = 'none'; };
+ $('dlg-ok').onclick = async () => {
+  if (!PF) await loadPF();
+  const t = $('dlg-tk').value.trim().toUpperCase(), n = num($('dlg-n').value), amt = num($('dlg-amt').value);
+  if (pending.kind === 'buy') {
+   if (!t || n <= 0) return toast('Fyll inn ticker og antall');
+   PF.holdings[t] = (PF.holdings[t] || 0) + n;
+   const fromCash = Math.min(PF.cash, amt); PF.cash -= fromCash; PF.index_fund_value = Math.max(0, PF.index_fund_value - (amt - fromCash));
+  } else if (pending.kind === 'sell') {
+   if (!t || n <= 0) return toast('Fyll inn ticker og antall');
+   const left = (PF.holdings[t] || 0) - n; if (left > 0) PF.holdings[t] = left; else delete PF.holdings[t];
+   PF.cash += amt;
+  } else {
+   PF.index_fund_value = Math.max(0, PF.index_fund_value - amt); PF.cash += amt;
+  }
+  $('dlg-bg').style.display = 'none';
+  const msg = pending.kind === 'buy' ? 'Kjøpt ' + n + ' ' + t : pending.kind === 'sell' ? 'Solgt ' + n + ' ' + t : 'Solgt fond for ' + kr(amt);
+  if (await savePF(msg + ' (registrert fra nettsiden)', false)) document.querySelectorAll('.act').forEach(b => { if (b.dataset.kind === pending.kind && (b.dataset.ticker || '') === (pending.ticker || '')) { b.textContent = '✓ Registrert'; b.disabled = true; } });
+ };
+ // ---------- kjørestatus og kjør nå
+ const dot = $('run-dot'), st = $('run-status');
+ const when = iso => { const d = new Date(iso); return d.toLocaleDateString('nb-NO', {day: 'numeric', month: 'short'}) + ' kl. ' + d.toLocaleTimeString('nb-NO', {hour: '2-digit', minute: '2-digit'}); };
+ let watching = false, startedAt = 0;
+ async function status(){
+  try {
+   const r = await api('/actions/workflows/' + WF + '/runs?per_page=1');
+   const run = r.workflow_runs[0]; if (!run) return;
+   const running = run.status !== 'completed';
+   dot.className = 'dot ' + (running ? 'run' : run.conclusion === 'success' ? 'ok' : 'err');
+   st.textContent = running ? 'Modellen kjører nå (startet ' + when(run.created_at) + ') …' :
+    'Sist kjørt ' + when(run.updated_at) + (run.conclusion === 'success' ? '' : ' – feilet') ;
+   if (watching && !running && new Date(run.created_at).getTime() >= startedAt - 60000) {
+    watching = false; st.textContent = 'Ferdig – laster oppdatert side …';
+    setTimeout(() => location.replace(location.pathname + '?t=' + Date.now()), 25000);
+   }
+   if (running || watching) setTimeout(status, 15000);
+  } catch(e){ /* ikke kritisk */ }
+ }
+ async function runNow(silent){
+  if (!token) { showConn(); toast('Koble til GitHub først'); $('pf').scrollIntoView({behavior: 'smooth'}); return; }
+  try {
+   await api('/actions/workflows/' + WF + '/dispatches', {method: 'POST', body: JSON.stringify({ref: 'main', inputs: {action: 'run', period: 'weekly'}})});
+   startedAt = Date.now(); watching = true; dot.className = 'dot run'; st.textContent = 'Starter modellen …';
+   if (!silent) toast('Modellen er startet – siden oppdateres om noen minutter');
+   setTimeout(status, 8000);
+  } catch(e){ toast('Kunne ikke starte: ' + e.message, 6000); }
+ }
+ const rn = $('run-now'); if (rn) rn.onclick = () => runNow(false);
+ status(); loadPF();
+})();
+</script>{% endif %}</body></html>"""
 
 MONTH_NAMES = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september",
                "oktober", "november", "desember"]
@@ -629,6 +838,14 @@ def _mdd(series: list[float]) -> float:
         peak = max(peak, v)
         mdd = min(mdd, v / peak - 1)
     return mdd
+
+
+def _now_label() -> str:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    n = datetime.now(ZoneInfo("Europe/Oslo"))
+    return f"{n.day}.{n.month}. kl. {n:%H:%M}"
 
 
 def next_trading_day(d: date) -> date:
@@ -763,7 +980,7 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
 
     today = today or date.today()
     pdates = plan_dates(today, m)
-    edit_url = f"https://github.com/{repo}/edit/main/portfolio.yaml" if repo else "portfolio.yaml"
+    edit_url = "#pf" if repo else "portfolio.yaml"
 
     def kr(x):
         return f"{x:,.0f} kr".replace(",", " ")
@@ -787,7 +1004,10 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
         periods=periods, default_period=default_period, data_from=data_from,
         m=m, months=", ".join(MONTH_NAMES[i - 1] for i in m["rebalance_months"]),
         parking_name=U.parking_name, growth_blocked=as_of < str(m["ask_growth_from"]) or today.isoformat() < str(m["ask_growth_from"]),
-        data_json=Markup(json.dumps(data)))
+        data_json=Markup(json.dumps(data)), repo=repo, repo_json=Markup(json.dumps(repo)),
+        pf_json=Markup(json.dumps({"index_fund_value": (pf or {}).get("index_fund_value", 0),
+                                    "cash": (pf or {}).get("cash", 0), "holdings": (pf or {}).get("holdings", {})})),
+        generated_label=_now_label())
     out_dir = Path(cfg["reports_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "modell.html"):
