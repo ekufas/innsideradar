@@ -99,6 +99,20 @@ class Store:
         key = "|".join([t["issuer_sign"], t["trade_date"], t["action"],
                         str(int(round(t["shares"]))), f"{t['price']:.2f}"])
         row = dict(t, flags=json.dumps(t.get("flags", [])), dedupe_key=key)
+        # Tvilling der den ene meldingen mangler kurs (kurs=0): behandle som samme handel
+        twin_q = """SELECT id, price FROM trades WHERE issuer_sign=? AND trade_date=? AND action=?
+                    AND ROUND(shares)=ROUND(?) AND (price=0) != (?=0)"""
+        twin = self.conn.execute(twin_q, (t["issuer_sign"], t["trade_date"], t["action"],
+                                          t["shares"], t["price"])).fetchone()
+        if twin:
+            if t["price"] > 0:  # vi har nå ekte kurs – oppdater raden som manglet den
+                self.conn.execute("UPDATE trades SET price=?, value=?, dedupe_key=? WHERE id=?",
+                                  (t["price"], t["value"], key, twin["id"]))
+            self.conn.execute(
+                """UPDATE trades SET insider=COALESCE(insider, ?), role=COALESCE(role, ?),
+                   holding_after=COALESCE(holding_after, ?) WHERE id=?""",
+                (row.get("insider"), row.get("role"), row.get("holding_after"), twin["id"]))
+            return False
         existing = self.conn.execute(
             "SELECT id, insider, role, holding_after FROM trades WHERE dedupe_key=?", (key,)
         ).fetchone()
@@ -119,11 +133,24 @@ class Store:
                                       "holding_after", "insider", "role", "flags", "dedupe_key")})
         return True
 
+    def fill_missing_prices(self, symbol_for) -> int:
+        """Sett kurs = sluttkurs på handelsdagen for handler der meldingen ikke oppga kurs."""
+        n = 0
+        for r in self.conn.execute("SELECT id, issuer_sign, trade_date, shares FROM trades WHERE price=0").fetchall():
+            row = self.conn.execute(
+                "SELECT close FROM prices WHERE symbol=? AND date<=? AND close>0 ORDER BY date DESC LIMIT 1",
+                (symbol_for(r["issuer_sign"]), r["trade_date"])).fetchone()
+            if row:
+                self.conn.execute("UPDATE trades SET price=?, value=? WHERE id=?",
+                                  (row["close"], row["close"] * r["shares"], r["id"]))
+                n += 1
+        return n
+
     def delete_trades(self) -> None:
         self.conn.execute("DELETE FROM trades")
 
     def trades(self, since: str | None = None, until: str | None = None) -> list[dict]:
-        q, args = "SELECT * FROM trades WHERE 1=1", []
+        q, args = "SELECT * FROM trades WHERE price > 0", []
         if since:
             q += " AND trade_date >= ?"; args.append(since)
         if until:

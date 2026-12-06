@@ -9,7 +9,7 @@ on:
         description: "Hva skal kjøres?"
         default: run
         type: choice
-        options: [run, backfill, backtest, doctor]
+        options: [run, backfill, backtest, reparse, doctor]
       period:
         description: "Rapport (auto = dag/uke/måned/år etter dato)"
         default: auto
@@ -49,6 +49,16 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Databasen og rapportene ligger på grenen "data" (én commit som overskrives),
+      # slik at hovedgrenen ikke vokser med en ny 30 MB-fil hver dag.
+      - name: Hent lagret database
+        run: |
+          if git fetch --depth 1 origin data 2>/dev/null; then
+            git checkout FETCH_HEAD -- data reports 2>/dev/null || true
+            git reset -q
+            if [ -f data/innsideradar.sqlite.gz ]; then gunzip -f data/innsideradar.sqlite.gz; fi
+          fi
+
       - name: Sjekk datakilder
         if: env.ACTION == 'doctor'
         run: python -m innsideradar doctor
@@ -64,18 +74,31 @@ jobs:
         if: env.ACTION == 'backtest'
         run: python -m innsideradar backtest
 
+      - name: Tolk meldinger på nytt
+        if: env.ACTION == 'reparse'
+        run: |
+          python -m innsideradar reparse
+          python -m innsideradar report --period weekly
+
       - name: Oppdater og lag rapporter
         if: env.ACTION == 'run'
         run: python -m innsideradar run --period "${{ inputs.period || 'auto' }}"
 
-      - name: Lagre database og rapporter i repoet
+      - name: Lagre database og rapporter (grenen data)
         if: env.ACTION != 'doctor'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data reports
-          git diff --cached --quiet || git commit -m "Innsideradar ${ACTION} $(date -u +%F) [skip ci]"
-          git push
+          gzip -kf data/innsideradar.sqlite
+          tmp=$(mktemp -d)
+          mkdir -p "$tmp/data" && cp data/innsideradar.sqlite.gz "$tmp/data/"
+          cp -r reports "$tmp/"
+          cd "$tmp"
+          git init -q -b data
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Innsideradar ${ACTION} $(date -u +%F)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
 
       - uses: actions/upload-pages-artifact@v3
         if: vars.PUBLISH_PAGES == 'true' && env.ACTION != 'doctor'

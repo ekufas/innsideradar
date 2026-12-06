@@ -13,13 +13,13 @@ from dataclasses import dataclass, field, asdict
 # --------------------------------------------------------------------------
 # Tall
 # --------------------------------------------------------------------------
-_SEP = r"[ \u00a0\u202f.,]"
+_SEP = r"[ \u00a0\u202f.,'’]"
 SHARES = r"\d{1,3}(?:" + _SEP + r"\d{3})+(?!\d)|\d+"
 PRICE = r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)*"
 
 
 def _clean(s: str) -> str:
-    return re.sub(r"[\s\u00a0\u202f]", "", s).rstrip(".,")
+    return re.sub(r"[\s\u00a0\u202f'’]", "", s).rstrip(".,")
 
 
 def parse_shares(s: str) -> float | None:
@@ -68,30 +68,46 @@ def parse_price(s: str) -> float | None:
 # --------------------------------------------------------------------------
 # Handler
 # --------------------------------------------------------------------------
+_CUR = r"NOK|kr\.?|kroner|DKK|SEK|EUR|USD|GBP|GBp|ISK|CHF|€|\$|£"
+_CUR_AFTER = r"NOK|kr\b|kroner|DKK|SEK|EUR|USD|GBP|GBp|ISK|CHF|pence|øre|€"
 _PRICE_TAIL = (
-    r"(?:(?:NOK|kr\.?|kroner)\s*(?P<p1>" + PRICE + r")"
-    r"|(?P<p2>" + PRICE + r")\s*(?:NOK|kr\b|kroner))"
+    r"(?:(?P<c1>" + _CUR + r")\s*(?P<p1>" + PRICE + r")"
+    r"|(?P<p2>" + PRICE + r")\s*(?P<c2>" + _CUR_AFTER + r"))"
 )
+# Grove valutakurser til NOK – brukes bare til å vurdere beløpets størrelse
+FX_TO_NOK = {"NOK": 1.0, "KR": 1.0, "KRONER": 1.0, "DKK": 1.6, "SEK": 1.0, "EUR": 11.7,
+             "€": 11.7, "USD": 10.8, "$": 10.8, "GBP": 14.3, "£": 14.3, "GBP_PENCE": 0.143,
+             "ISK": 0.08, "CHF": 12.5, "ØRE": 0.01}
+
+
+def _fx(cur: str | None) -> float:
+    if not cur:
+        return 1.0
+    c = cur.strip(".").upper()
+    if cur in ("GBp", "pence"):
+        return FX_TO_NOK["GBP_PENCE"]
+    return FX_TO_NOK.get(c, 1.0)
 
 _EN_VERBS = (r"bought|purchased|acquired|sold|disposed\s+of|subscribed\s+(?:for|to)|"
              r"been\s+allocated|been\s+allotted|received|exercised")
 _NO_VERBS = r"kjøpt|kjøpte|ervervet|ervervede|solgt|solgte|avhendet|tegnet|tildelt|mottatt|innløst"
 
 EN_TRADE = re.compile(
-    r"\b(?P<verb>" + _EN_VERBS + r")\s+(?:a\s+total\s+of\s+|in\s+total\s+)?"
+    r"\b(?P<verb>" + _EN_VERBS + r")\s+(?:today\s+|yesterday\s+)?(?:another\s+|an\s+additional\s+|additional\s+)?"
+    r"(?:a\s+total\s+of\s+|in\s+total\s+|an\s+aggregate\s+of\s+|aggregate\s+)?"
     r"(?P<shares>" + SHARES + r")\s+(?P<mid>[^.;]{0,160}?)"
-    r"\b(?P<prep>at|for)\s+(?:an?\s+)?(?P<total>total\s+(?:amount|consideration|value|price)\s+of\s+)?"
+    r"\b(?P<prep>at|for)\s+(?:an?\s+|the\s+)?(?P<total>total\s+(?:amount|consideration|value|price)\s+of\s+)?"
     r"(?:volume[- ]weighted\s+)?(?:average\s+)?(?:share\s+|subscription\s+|purchase\s+|sale\s+|sales\s+)?"
     r"(?:price\s+)?(?:of\s+)?(?:per\s+(?:share|certificate)\s+of\s+)?" + _PRICE_TAIL,
     re.I,
 )
 
 NO_TRADE = re.compile(
-    r"\b(?P<verb>" + _NO_VERBS + r")\s+(?:totalt\s+|til\s+sammen\s+|i\s+alt\s+)?"
+    r"\b(?P<verb>" + _NO_VERBS + r")\s+(?:i\s+dag\s+|i\s+går\s+)?(?:ytterligere\s+)?(?:totalt\s+|til\s+sammen\s+|i\s+alt\s+)?"
     r"(?P<shares>" + SHARES + r")\s+(?P<mid>[^.;]{0,160}?)"
     r"(?:\b(?P<prep>til|for|med)\b|(?P<prep2>[àá]))\s+(?:en\s+)?(?P<total>(?:total|samlet)\s*(?:sum|beløp|vederlag)\s+(?:på\s+|av\s+)?)?"
-    r"(?:gjennomsnittlig\s+|gj\.?\s*snittlig\s+|snitt)?(?:aksjekurs|tegningskurs|kurs|pris)?\s*(?:på\s+|av\s+)?"
-    + _PRICE_TAIL,
+    r"(?:gjennomsnittlig\s+|gj\.?\s*snittlig\s+|gjennomsnitts|snitt)?(?:aksjekurs|tegningskurs|kurs|pris)?\s*(?:på\s+|av\s+)?"
+    r"(?:" + _PRICE_TAIL + r"|(?<=kurs )(?P<p3>" + PRICE + r")(?!\s*%)|(?<=kurs på )(?P<p4>" + PRICE + r")(?!\s*%))",
     re.I,
 )
 
@@ -101,6 +117,14 @@ SHARES_FIRST = re.compile(
     r"(?P<mid>[^.;]{0,100}?)\b(?P<verb>" + _NO_VERBS + r"|" + _EN_VERBS + r"|purchased|bought)\b"
     r"[^.;]{0,80}?\b(?P<prep>til|at|for|à|á)\b\s+(?:en\s+)?(?:gjennomsnittlig\s+|average\s+)?"
     r"(?:kurs|pris|price)?\s*(?:på\s+|of\s+)?" + _PRICE_TAIL,
+    re.I,
+)
+
+# Kun antall (kurs står i vedlegget) – kursen hentes senere fra sluttkurs samme dag
+SHARES_ONLY = re.compile(
+    r"\b(?P<verb>bought|purchased|acquired|sold|kjøpt|kjøpte|ervervet|solgt|solgte)\s+"
+    r"(?:a\s+total\s+of\s+|in\s+total\s+|totalt\s+|til\s+sammen\s+)?(?P<shares>" + SHARES + r")\s+"
+    r"(?:new\s+|ordinary\s+|nye\s+)?(?:shares|aksjer|egenkapitalbevis|equity\s+certificates|ECCs?|grunnfondsbevis)\b",
     re.I,
 )
 
@@ -117,9 +141,11 @@ HOLDING_PATTERNS = [
                r"[^.;]{0,60}?\b(?:is|are|of|amounts?\s+to|totals?)\s+(?:a\s+total\s+of\s+)?(" + SHARES + r")", re.I),
     re.compile(r"\b(?:after|following)\s+(?:the|this|these|such)\s+transactions?[^.;]{0,120}?"
                r"\b(?:holds?|owns?|controls?|has|have)\s+(?:[^\d\s.;]+\s+){0,4}?(" + SHARES + r")", re.I),
+    re.compile(r"\bnew\s+(?:share)?holding[^.;]{0,80}?\b(?:is|are|of|amounts?\s+to|totals?)\s+(?:a\s+total\s+of\s+)?(" + SHARES + r")", re.I),
+    re.compile(r"\bny\s+beholdning[^.;]{0,80}?\b(?:er|utgjør|blir)\s+(?:totalt\s+)?(" + SHARES + r")", re.I),
     re.compile(r"\bnow\s+(?:holds?|owns?|controls?)\s+(?:a\s+total\s+of\s+|in\s+total\s+)?(" + SHARES + r")", re.I),
     re.compile(r"beholdning[^.;]{0,60}?\better\b[^.;]{0,60}?\b(?:er|utgjør|blir|på)\s+(?:totalt\s+)?(" + SHARES + r")", re.I),
-    re.compile(r"\better\s+(?:transaksjonen|handelen|kjøpet|salget|dette|tegningen)[^.;]{0,120}?"
+    re.compile(r"\better\s+(?:denne\s+|disse\s+)?(?:transaksjonen|transaksjonene|handelen|kjøpet|salget|dette|tegningen)[^.;]{0,120}?"
                r"\b(?:eier|eide|har|kontrollerer|innehar)\s+(?:[^\d\s.;]+\s+){0,4}?(?:totalt\s+|til\s+sammen\s+|samlet\s+)?(" + SHARES + r")", re.I),
     re.compile(r"\b(?:eier|kontrollerer|innehar)\s+(?:\w+\s+)?(?:nå|etter\s+dette)\s+(?:totalt\s+|til\s+sammen\s+)?(" + SHARES + r")", re.I),
 ]
@@ -135,7 +161,7 @@ ROLE_PATTERNS: list[tuple[str, re.Pattern]] = [
     ("CFO", re.compile(r"chief\s+financial\s+officer|\bCFO\b|finansdirektør|økonomidirektør", re.I)),
     ("CHAIR", re.compile(r"chair(?:man|person|woman)?\s+of\s+the\s+board|board\s+chair|\bchairman\b|"
                          r"styreleder|styrets\s+leder|styreformann", re.I)),
-    ("BOARD", re.compile(r"board\s+member|member\s+of\s+the\s+board|board\s+director|non-executive\s+director|"
+    ("BOARD", re.compile(r"vice\s+chair(?:man|person|woman)?|deputy\s+chair(?:man|person)?|styrets\s+nestleder|board\s+member|member\s+of\s+the\s+board|board\s+director|non-executive\s+director|"
                          r"deputy\s+(?:board\s+)?member|styremedlem|medlem\s+av\s+styret|varamedlem|nestleder\s+i\s+styret", re.I)),
     ("EXEC", re.compile(r"chief\s+\w+\s+officer|\bC[OTIMHRSL]O\b|executive\s+vice\s+president|\bEVP\b|\bSVP\b|"
                         r"senior\s+vice\s+president|group\s+management|executive\s+management|management\s+team|"
@@ -144,7 +170,7 @@ ROLE_PATTERNS: list[tuple[str, re.Pattern]] = [
 ROLE_RANK = {"CEO": 7, "CFO": 6, "CHAIR": 5, "BOARD": 4, "EXEC": 3, "OTHER": 2, "EMPLOYEE_REP": 1}
 
 RELATED = re.compile(r"closely\s+associated|close\s+associate|related\s+part|nærstående|"
-                     r"controlled\s+by|kontrollert\s+av|wholly[- ]owned|heleid|"
+                     r"controlled\s+by|kontrollert\s+av|deleid\s+av|wholly[- ]owned|heleid|"
                      r"owned\s+by|eid\s+av|selskap\s+som\s+er\s+(?:eid|kontrollert)", re.I)
 
 # --------------------------------------------------------------------------
@@ -187,7 +213,7 @@ _NAME_STOP = {"ASA", "AS", "AB", "ASA's", "Ltd", "Limited", "Oslo", "Børs", "Eu
               "Officer", "Executive", "Financial", "The", "This", "Mandatory", "Notification",
               "Meldepliktig", "Handel", "Primærinnsider", "Ltd.", "Inc", "Inc.", "Bank", "Sparebank",
               "SpareBank", "Management", "Team", "Directors", "Vice", "President", "Nordic",
-              "Market", "Abuse", "Regulation", "Securities", "Trading", "Act"}
+              "Market", "Abuse", "Regulation", "Securities", "Trading", "Act", "Mr", "Mrs", "Ms", "Dr"}
 _ROLE_WORDS = (r"(?i:CEO|CFO|COO|CTO|chief\s+\w+(?:\s+\w+)?|chair(?:man|person)?(?:\s+of\s+the\s+board)?|"
                r"board\s+member|member\s+of|director|primary\s+insider|EVP|SVP|executive|"
                r"styreleder|styremedlem|konsernsjef|administrerende\s+direktør|finansdirektør|"
@@ -205,19 +231,57 @@ ROLE_THEN_NAME = re.compile(
     r"primary\s+insider)(?:\s+(?:i|in|of)\s+\S+(?:\s+ASA)?)?\s+(?P<name>" + NAME + r")")
 
 
+_COMPANY_SUFFIX = re.compile(r"\s*(?:AS|ASA|A/S|ApS|AB|Ltd\.?|Limited|Inc\.?|GmbH|AG|plc|PLC|SE|Oy|Oyj|LLC|BV|NV|SA|Sarl|"
+                             r"Invest|Holding|Holdings|Capital|Eiendom|Group)\b")
+_COMPANY_WORDS = {"ASA", "AS", "AB", "ASA's", "Ltd", "Ltd.", "Limited", "Group", "Holding", "Holdings",
+                  "Invest", "Capital", "Bank", "Sparebank", "SpareBank", "Inc", "Inc.", "Nordic", "Management"}
+_RELATED_KW = re.compile(r"closely\s+associated\s+with|close\s+associates?\s+(?:of|to)|related\s+party\s+(?:to|of)|"
+                         r"related\s+to|nærstående\s+(?:til|av|foretak\s+til|selskap\s+til)|controlled\s+by|"
+                         r"kontrollert\s+av|deleid\s+av|(?:wholly|fully|solely)\s+owned\s+by|owned\s+by|eid\s+av|heleid\s+av", re.I)
+_VERB_STOP = re.compile(r"\b(?:has|have|har|today|i\s+dag|on\s+\d|den\s+\d|bought|purchased|acquired|sold|kjøpt|solgt)\b", re.I)
+
+
 def _valid_name(name: str) -> bool:
     words = name.replace("\u00a0", " ").split()
-    return 2 <= len(words) <= 5 and not any(w.strip(",.") in _NAME_STOP for w in words)
+    return 2 <= len(words) <= 4 and not any(w.strip(",.") in _NAME_STOP for w in words)
+
+
+def _name_candidates(segment: str) -> list[str]:
+    """Personnavn i rekkefølge. Ord-rekker deles ved stoppord, og selskapsnavn forkastes."""
+    out = []
+    for m in re.finditer(NAME, segment):
+        if _COMPANY_SUFFIX.match(segment, m.end()):
+            continue
+        run: list[str] = []
+        for w in m.group(0).replace("\u00a0", " ").split() + [None]:
+            word = w.strip(",.") if w else None
+            if word is None or word in _NAME_STOP:
+                # Ordrekker som slutter med f.eks. "ASA" eller "Group" er selskapsnavn
+                if len(run) >= 2 and word not in _COMPANY_WORDS:
+                    cand = " ".join(run[-4:])
+                    if _valid_name(cand):
+                        out.append(cand)
+                run = []
+            else:
+                run.append(w)
+    return out
 
 
 def extract_name(text: str) -> str | None:
-    pats = [NAME_AFTER_RELATED, NAME_THEN_ROLE, ROLE_THEN_NAME] if RELATED.search(text) \
-        else [NAME_THEN_ROLE, ROLE_THEN_NAME, NAME_AFTER_RELATED]
-    for pat in pats:
+    rel = _RELATED_KW.search(text)
+    if rel:
+        seg = text[rel.end(): rel.end() + 160]
+        stop = _VERB_STOP.search(seg)
+        cands = _name_candidates(seg[: stop.start()] if stop else seg)
+        if cands:
+            return cands[-1]  # personen står nærmest verbet: "... CEO of X ASA, Ola Nordmann, has"
+    for pat in (NAME_THEN_ROLE, ROLE_THEN_NAME):
         for m in pat.finditer(text):
-            name = re.sub(r"\s+", " ", m.group("name")).strip(" ,.")
-            if _valid_name(name):
-                return name
+            if _COMPANY_SUFFIX.match(text, m.end("name")):
+                continue
+            cands = _name_candidates(m.group("name"))
+            if cands:
+                return cands[0]
     return None
 
 
@@ -282,24 +346,29 @@ class ParsedTrade:
 
 
 def _price_from_match(m: re.Match, text: str, shares: float) -> float | None:
-    raw = m.group("p1") or m.group("p2")
-    if m.groupdict().get("total"):
+    gd = m.groupdict()
+    raw = gd.get("p1") or gd.get("p2") or gd.get("p3") or gd.get("p4")
+    if not raw:
+        return None
+    fx = _fx(gd.get("c1") or gd.get("c2"))
+    if gd.get("total"):
         total = parse_amount(raw)
-        return total / shares if total else None
+        return total * fx / shares if total else None
     p = parse_price(raw)
     if p is None:
         # Tall over maks-kurs etter "for NOK" er nesten alltid et totalbeløp
         total = parse_amount(raw)
-        if total and (m.groupdict().get("prep") or "").lower() == "for":
-            return total / shares
+        if total and (gd.get("prep") or "").lower() == "for":
+            return total * fx / shares
         return None
     tail = text[m.end(): m.end() + 25]
-    is_total = bool(m.groupdict().get("total"))
-    prep = (m.groupdict().get("prep") or "").lower()
-    if not is_total and prep == "for" and not _PER_SHARE.match(tail):
+    is_total = False
+    prep = (gd.get("prep") or "").lower()
+    if prep == "for" and not _PER_SHARE.match(tail):
         # "bought 10,000 shares for NOK 1,250,000" -> totalbeløp
         if p / shares >= 0.01 and p > 5_000:
             is_total = True
+    p = p * fx
     return p / shares if is_total else p
 
 
@@ -308,6 +377,7 @@ def parse_text(text: str) -> list[ParsedTrade]:
     if not text:
         return []
     text = text.replace("\u00a0", " ").replace("\u202f", " ")
+    text = re.sub(r"\b(Mr|Mrs|Ms|Dr)\.", r"\1", text)  # punktum i titler bryter setningsregexene
     role = detect_role(text)
     name = extract_name(text)
     patterns = [NO_TRADE, EN_TRADE] if is_norwegian(text) else [EN_TRADE, NO_TRADE]
@@ -337,4 +407,19 @@ def parse_text(text: str) -> list[ParsedTrade]:
                 holding_after=detect_holding(text, shares, action),
                 insider=name, role=role, flags=flags,
             ))
+    if not found:
+        # Antall uten kurs: kurs = 0 her, fylles inn fra sluttkurs i pipeline
+        for m in SHARES_ONLY.finditer(text):
+            shares = parse_shares(m.group("shares"))
+            if not shares or shares < 10:
+                continue
+            verb = m.group("verb").lower()
+            action = "sell" if SELL_VERBS.search(verb) else "buy"
+            kind, flags = detect_kind(text, verb)
+            found.append(ParsedTrade(
+                action=action, shares=shares, price=0.0, value=0.0, kind=kind,
+                holding_after=detect_holding(text, shares, action),
+                insider=name, role=role, flags=flags + ["kurs fra børs"],
+            ))
+            break
     return found

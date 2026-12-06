@@ -131,7 +131,7 @@ def score_trade(t: dict, rows: PriceRows, cfg: dict, routine: set | None = None)
     d = t["trade_date"]
     chg = change_before(rows, d, 60) if rows else None
     adv = avg_daily_value(rows, d, 20) if rows else None
-    if adv:
+    if adv and adv > 0:
         rel = t["value"] / adv
         comp["liquidity"] = _interp(rel, [(0, 0), (0.02, 0.2), (0.1, 0.5), (0.5, 0.8), (1.0, 1.0)])
         if rel >= 0.5:
@@ -250,6 +250,7 @@ def rank_companies(
             warnings.append(f"kursen har allerede steget {ret * 100:.0f} % siden første kjøp")
 
         adv = avg_daily_value(rows, as_of_s, 20) if rows else None
+        adv = adv if adv and adv > 0 else None
         if adv is not None and adv < cfg["min_avg_daily_value_warning"]:
             warnings.append(f"lav likviditet (≈{_nok(adv)} omsatt per dag)")
         if not rows:

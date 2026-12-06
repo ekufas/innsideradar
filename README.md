@@ -50,7 +50,7 @@ Daglig bruk: `python -m innsideradar run`. Den henter de siste 10 dagene og lage
 
 1. Lag et nytt repo på GitHub og push denne mappen dit.
 2. Kjør `backfill` lokalt først, og commit `data/innsideradar.sqlite`. Alternativt kan du la Actions bygge opp historikken gradvis.
-3. Workflowen `.github/workflows/innsideradar.yml` kjører hver dag kl. 18:15 norsk tid. Database og rapporter committes tilbake til repoet, så du kan lese `reports/siste-daily.md` direkte i GitHub-appen.
+3. Workflowen `.github/workflows/innsideradar.yml` kjører hver dag kl. 18:15 norsk tid. Database og rapporter lagres på grenen `data` (én commit som overskrives hver gang), så du kan lese `reports/siste-daily.md` der i GitHub-appen.
 4. Valgfritt, push-varsel: installer ntfy-appen, abonner på et hemmelig, tilfeldig emnenavn, og legg samme navn inn som repo-secret `NTFY_TOPIC`.
 5. Valgfritt, nettside: slå på GitHub Pages (Source: GitHub Actions) og sett repo-variabelen `PUBLISH_PAGES=true`. Rapportene inneholder bare offentlig informasjon.
 6. Valgfritt, Claude-tolking: legg inn `ANTHROPIC_API_KEY` som secret og sett `llm.mode: fallback` i `config.yaml`.
@@ -63,6 +63,7 @@ Du kan også kjøre workflowen manuelt fra Actions-fanen og velge rapporttype.
 - **Tolkingen** er regex-basert og dekker de vanligste norske og engelske malene. Meldinger med tabeller, PDF-skjema eller flere innsidere i samme melding blir ofte ikke tolket. Antallet vises nederst i hver rapport. Med `llm.mode: fallback` sendes bare disse meldingene til Claude.
 - **Kurser** kommer fra Yahoo Finance (`TICKER.OL`). Noen få tickere avviker. De kan legges inn i `symbol_overrides`.
 - Rapporten bruker publiseringsdatoen, ikke selve handelsdatoen. Backtesten går inn dagen etter meldingen og trekker ikke fra kurtasje eller spread.
+- **Backtest på Oslo Børs 2023–2026** (ca. 1 700 innsidekjøp i markedet) viste svak og ustabil meravkastning i snitt. Det var noe bedre resultater for CEO-kjøp, kjøp på 1–10 MNOK og handler med score over 70 på 1–3 måneders sikt, men utvalgene er små. Bruk rangeringen som en idéliste, ikke som en fasit.
 - Enkelte aksjer er svært illikvide. Rapporten advarer når daglig omsetning er under 300 000 kr.
 
 ## Struktur

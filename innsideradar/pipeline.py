@@ -112,6 +112,7 @@ def reparse(store: Store, cfg: dict) -> dict:
             store.save_message(msg)
             stats["trades"] += _save_trades(store, msg, trades)
             stats["messages"] += 1
+        stats["prices_filled"] = store.fill_missing_prices(lambda s: yahoo_symbol(s, cfg.get("symbol_overrides")))
     return stats
 
 
@@ -152,8 +153,10 @@ def update(store: Store, cfg: dict, start: date, end: date | None = None,
            full_prices: bool = False) -> dict:
     end = end or datetime.now(timezone.utc).date()
     stats = fetch_messages(store, cfg, start, end, client=client)
-    trades = store.trades()
-    symbols = {yahoo_symbol(t["issuer_sign"], cfg.get("symbol_overrides")) for t in trades}
-    first = min((t["trade_date"] for t in trades), default=start.isoformat())
+    rows = store.conn.execute("SELECT DISTINCT issuer_sign FROM trades").fetchall()
+    symbols = {yahoo_symbol(r[0], cfg.get("symbol_overrides")) for r in rows}
+    first = store.conn.execute("SELECT MIN(trade_date) FROM trades").fetchone()[0] or start.isoformat()
     stats["price_symbols_refreshed"] = refresh_prices(store, cfg, symbols, date.fromisoformat(first), yahoo=yahoo, full=full_prices)
+    with store.tx():
+        stats["prices_filled"] = store.fill_missing_prices(lambda s: yahoo_symbol(s, cfg.get("symbol_overrides")))
     return stats

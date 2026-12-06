@@ -50,7 +50,7 @@ class YahooPrices:
             closes = adj or quote["close"]
             rows = []
             for ts, c, v in zip(result["timestamp"], closes, quote["volume"]):
-                if c is None:
+                if c is None or c <= 0:
                     continue
                 d = datetime.fromtimestamp(ts, tz=timezone.utc).date().isoformat()
                 rows.append((d, float(c), float(v or 0)))
@@ -94,7 +94,7 @@ def avg_daily_value(rows, d: str, trading_days: int = 20) -> float | None:
     if i is None:
         return None
     window = rows[max(0, i - trading_days + 1): i + 1]
-    vals = [c * v for _, c, v in window if v]
+    vals = [c * v for _, c, v in window if v and v > 0 and c > 0]
     return sum(vals) / len(vals) if vals else None
 
 

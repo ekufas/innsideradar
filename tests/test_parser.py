@@ -112,3 +112,79 @@ def test_parse_price(raw, expected):
 ])
 def test_parse_shares(raw, expected):
     assert parse_shares(raw) == expected
+
+
+# --- Formater funnet i ekte Newsweb-data (backfill 2023–2026) ---------------
+
+def test_related_party_company_role_before_person():
+    t = one("PBB Protection ApS, a close associate of CEO of Scanfiber Composites A/S and primary insider "
+            "Peter Bjørn Bertelsen, has today, 26 November 2026, purchased 121,573 shares in Fjord Defence "
+            "Group ASA at an average price of NOK 12.11857279 per share. Following the transaction, Peter "
+            "Bjørn Bertelsen owns a total of 121,573 shares in Fjord Defence Group ASA through PBB Protection ApS.")
+    assert t.insider == "Peter Bjørn Bertelsen"
+    assert t.holding_after == 121573
+
+
+def test_vice_chairman_is_board_and_name_after_company():
+    t = one("AWC AS, a related party to vice chairman in Protector Forsikring ASA Arve Ree, has today "
+            "1 December 2026 acquired 92,367 shares in Protector Forsikring ASA at a price of NOK 496.0283 "
+            "per share. Following this transaction, AWC AS holds 18,481,942 shares in Protector Forsikring ASA.")
+    assert t.role == "BOARD"
+    assert t.insider == "Arve Ree"
+    assert t.holding_after == 18_481_942
+
+
+def test_gjennomsnittskurs():
+    t = one("Knut Jacob Jakobsen, nærstående til Sandra Holm, Organisasjonsdirektør i Måsøval AS (MAS), har i "
+            "dag den 12. mars 2024 kjøpt 1.700 aksjer i MAS til en gjennomsnittskurs på NOK 29,3 per aksje. "
+            "Beholdningen etter denne transaksjonen er 1.700 i MAS.")
+    assert (t.shares, t.price, t.holding_after) == (1700, 29.3, 1700)
+    assert t.insider == "Sandra Holm"
+
+
+def test_kurs_without_currency():
+    t = one("AHB Invest AS, nærstående foretak til styreleder Arild Bødal, har 28. mars 2023 kjøpt "
+            "11 500 egenkapitalbevis i Sparebanken Vest til kurs 85,7. Se vedlegg for mer informasjon.")
+    assert (t.shares, t.price, t.role, t.insider) == (11500, 85.7, "CHAIR", "Arild Bødal")
+
+
+def test_at_the_average_price():
+    t = one("Kabara Invest AS, fully owned by Chief Executive Officer (CEO) Klara-Lise Aasen in SpareBank 1 "
+            "Østlandet, has today purchased 2,000 equity certificates in SPOL at the average price NOK 152.90 "
+            "per EC (NOK 305,792). New holding for Klara-Lise Aasen and Kabara Invest AS is 12,086 equity certificates.")
+    assert (t.shares, t.price, t.role) == (2000, 152.9, "CEO")
+    assert t.insider == "Klara-Lise Aasen"
+
+
+def test_foreign_currency_converted():
+    t = one("Henrik Gertz, Vice President, Global Operations of Asetek A/S, and a closely related individual "
+            "have on 19 June 2023 purchased 41,453 shares in the open market at an average price of DKK 5,28 per share.")
+    assert t.price == pytest.approx(5.28 * 1.6)
+
+
+def test_shares_without_price_gets_flag():
+    t = one("Yngvil Åsheim is a board member in WAWI. Yngvil Åsheim bought 4 250 shares today, 4 May, "
+            "as described in the attached notification.")
+    assert (t.shares, t.price) == (4250, 0.0)
+    assert "kurs fra børs" in t.flags
+
+
+def test_apostrophe_thousands_and_another():
+    t = one("AWC AS, a related party to vice chairman in Protector Forsikring ASA Arve Ree, has today 19 March "
+            "2026 acquired another 23'285 shares in Protector Forsikring ASA at a price of NOK 505 per share. "
+            "Following this transaction, AWC AS holds 16'938'402 shares in Protector Forsikring ASA.")
+    assert (t.shares, t.price, t.holding_after) == (23285, 505, 16_938_402)
+
+
+def test_yesterday_and_mr():
+    t = one("Trond Fiskum, President & CEO of Kongsberg Automotive ASA and a primary insider, purchased yesterday "
+            "300,000 shares at an average price of NOK 1.99 per share. After this transaction, Mr. Fiskum owns "
+            "1,200,000 shares in Kongsberg Automotive ASA.")
+    assert (t.shares, t.price, t.holding_after, t.role) == (300000, 1.99, 1_200_000, "CEO")
+
+
+def test_etter_denne_transaksjonen():
+    t = one("Jaro Invest AS, et selskap deleid av Robert Burud, styremedlem i Matvareexpressen AS har 9. oktober "
+            "2023 kjøpt 100 aksjer i Matvareexpressen AS til en gjennomsnittskurs på 65 kroner per aksje. Etter "
+            "denne transaksjonen eier Jaro Invest AS 122 742 aksjer.")
+    assert (t.shares, t.price, t.holding_after) == (100, 65, 122742)
