@@ -157,6 +157,8 @@ def update(store: Store, cfg: dict, start: date, end: date | None = None,
     stats = fetch_messages(store, cfg, start, end, client=client)
     rows = store.conn.execute("SELECT DISTINCT issuer_sign FROM trades").fetchall()
     symbols = {yahoo_symbol(r[0], cfg.get("symbol_overrides")) for r in rows}
+    # Hold også kursene for hele børsen oppdatert (brukes av momentummodellen)
+    symbols |= {r[0] for r in store.conn.execute("SELECT symbol FROM price_meta WHERE missing = 0")}
     first = store.conn.execute("SELECT MIN(trade_date) FROM trades").fetchone()[0] or start.isoformat()
     stats["price_symbols_refreshed"] = refresh_prices(store, cfg, symbols, date.fromisoformat(first), yahoo=yahoo, full=full_prices)
     with store.tx():
