@@ -439,6 +439,9 @@ tr.zone-buy td:first-child{box-shadow:inset 3px 0 var(--buy)}tr.zone-keep td:fir
 .pos{color:var(--buy)}.neg{color:var(--sell)}
 .note{font-size:13px;color:var(--text-secondary);border-left:3px solid var(--line);padding:4px 12px;margin-top:22px}.note li{margin:3px 0}
 details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14px}
+.seg{display:flex;background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--text-primary);font:inherit;font-size:14px;font-weight:600;padding:7px 0;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
 </style></head><body class="viz-root"><main>
 <div class="brand"><b>Innsideradar</b><span>Momentum + innsidekjøp · data {{ fmt_date(as_of) }}</span></div>
 
@@ -494,25 +497,23 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 </table></div>
 
 <h2>Historisk test</h2>
-<p style="margin:-4px 0 10px;font-size:14px;color:var(--text-secondary)">Spar {{ kr(saving) }} i måneden fra {{ fmt_date(sim.days[0]) }}, med alle regler, kurtasje og spread</p>
+<div class="seg" id="seg">{% for p in periods %}<button data-k="{{ p.key }}" class="{{ 'on' if p.key == default_period }}">{{ p.label }}</button>{% endfor %}</div>
+<p id="h-sub" style="margin:8px 0 10px;font-size:14px;color:var(--text-secondary)"></p>
 <div class="tiles">
- <div class="tile"><div class="k">Med modellen</div><div class="v">{{ kr(sim['values'][-1]) }}</div><div class="s">{{ pct(irr_model) }} per år</div></div>
- <div class="tile"><div class="k">Bare {{ parking_name }}</div><div class="v">{{ kr(sim.index_values[-1]) }}</div><div class="s">{{ pct(irr_index) }} per år</div></div>
- <div class="tile"><div class="k">Innbetalt</div><div class="v">{{ kr(contrib) }}</div><div class="s">{{ n_buys }} kjøp · {{ n_sells }} salg</div></div>
- <div class="tile"><div class="k">Største fall</div><div class="v">{{ pct(mdd_model) }}</div><div class="s">{{ parking_name|capitalize }}: {{ pct(mdd_index) }}</div></div>
+ <div class="tile"><div class="k">Med modellen</div><div class="v" id="t-model"></div><div class="s" id="t-model-s"></div></div>
+ <div class="tile"><div class="k">Bare {{ parking_name }}</div><div class="v" id="t-index"></div><div class="s" id="t-index-s"></div></div>
+ <div class="tile"><div class="k">Innbetalt</div><div class="v" id="t-contrib"></div><div class="s" id="t-trades"></div></div>
+ <div class="tile"><div class="k">Største fall</div><div class="v" id="t-mdd"></div><div class="s" id="t-mdd-s"></div></div>
 </div>
 <div class="card" id="chart">
  <div class="legend"><span><i style="border-color:var(--series-1)"></i>Modellen</span><span><i style="border-color:var(--bench);border-top-style:dashed"></i>Bare {{ parking_name }}</span></div>
  <div id="plot"></div><div class="tip" id="tip"></div>
 </div>
 <details><summary>År for år</summary><div class="scroll" style="margin-top:8px"><table>
-<tr><th>År</th><th class="n">Modellen</th><th class="n">{{ parking_name|capitalize }}</th></tr>
-{% for y, a, b in yearly %}<tr><td>{{ y }}</td><td class="n {{ 'pos' if a > 0 else 'neg' }}">{{ pct(a) }}</td><td class="n {{ 'pos' if b > 0 else 'neg' }}">{{ pct(b) }}</td></tr>{% endfor %}
+<thead><tr><th>År</th><th class="n">Modellen</th><th class="n">{{ parking_name|capitalize }}</th></tr></thead><tbody id="yearly"></tbody>
 </table></div></details>
-<details><summary>Alle handler i testen ({{ sim.log|length }})</summary><div class="scroll" style="margin-top:8px"><table>
-<tr><th>Dato</th><th></th><th>Aksje</th><th class="n">Beløp</th><th class="n">Resultat</th></tr>
-{% for t in sim.log|reverse %}{% set r = t.get('ret') %}<tr><td style="white-space:nowrap">{{ t.date }}</td><td>{{ 'Kjøp' if t.action == 'buy' else 'Salg' }}</td><td>{{ t.get('name') or names.get(t.symbol[:-3], t.symbol[:-3]) }}</td>
-<td class="n">{{ kr(t.amount) }}</td><td class="n {{ 'pos' if (r or 0) > 0 else 'neg' }}">{{ pct(r) if r is not none else '' }}</td></tr>{% endfor %}
+<details><summary id="trades-sum">Alle handler i perioden</summary><div class="scroll" style="margin-top:8px"><table>
+<thead><tr><th>Dato</th><th></th><th>Aksje</th><th class="n">Beløp</th><th class="n">Resultat</th></tr></thead><tbody id="trades"></tbody>
 </table></div></details>
 
 <div class="note"><b>Slik virker modellen</b><ul>
@@ -521,27 +522,37 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 <li><b>Antall aksjer</b> = porteføljeverdi / {{ kr(min_pos) }}, maks {{ m.max_positions }}. En aksje du eier, beholdes så lenge den er blant de {{ m.buffer|int }} × N beste. Aksjer fylles ikke opp eller trimmes.</li>
 <li><b>Sparing</b> går i et {{ parking_name }} (ingen kurtasje) og brukes ved neste handledag. Ha fond og aksjer på samme aksjesparekonto (ASK).</li>
 <li><b>Bare ASK-aksjer:</b> Selskaper hjemmehørende utenfor EØS er utelatt{% if growth_blocked %}, og Euronext Growth-aksjer tas først med fra {{ fmt_date(m.ask_growth_from) }}{% endif %}.</li>
+<li><b>Data:</b> Innsidemeldinger fra Newsweb og kurser fra Yahoo Finance{% if data_from %} fra {{ data_from }}{% endif %}. Der globale fonddata mangler (før 2008), brukes OSEBX i stedet. ASK og Euronext Growth fantes ikke hele perioden, men filteret er brukt som om det gjaldt.</li>
 <li><b>Forbehold:</b> Testperioden er kort, noen få aksjer med svært stor oppgang betyr mye, og avnoterte selskaper mangler i dataene. Modellen faller mer enn indeksen i dårlige perioder. Historisk avkastning er ingen garanti, og dette er ikke investeringsråd.</li></ul></div>
 </main>
 <script>
 (function(){
- const D = {{ data_json }};
+ const P = {{ data_json }};
  const plot = document.getElementById('plot'), tip = document.getElementById('tip'), card = document.getElementById('chart'), NS = 'http://www.w3.org/2000/svg';
- const S = [['a','var(--series-1)','','Modellen'],['b','var(--bench)','5 4',D.parking]];
  const kr = v => Math.round(v).toLocaleString('nb-NO') + ' kr';
+ const pc = (v, sign = true) => v === null || v === undefined ? '' : ((sign && v > 0 ? '+' : '') + (v * 100).toFixed(1).replace('.', ',').replace('-', '−') + ' %');
+ const $ = id => document.getElementById(id);
+ let D = null;
  function el(t, a, p){ const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
  function draw(){
   plot.innerHTML = '';
+  const S = [['a','var(--series-1)','','Modellen'],['b','var(--bench)','5 4',P.parking]];
   const W = Math.floor(plot.getBoundingClientRect().width), nar = W < 500, H = nar ? 240 : 300, L = 46, R = nar ? 50 : 60, T = 10, B = 24, pw = W - L - R, ph = H - T - B, n = D.days.length;
   const hi = Math.max(...D.a, ...D.b) * 1.05;
   const x = i => L + i * pw / (n - 1), y = v => T + (hi - v) / hi * ph;
   const svg = el('svg', {width: W, height: H}, plot), g = el('g', {'class': 'axis'}, svg);
-  const step = [50000,100000,200000,250000,500000,1000000].find(s => hi / s <= 5);
+  const step = [10000,20000,25000,50000,100000,200000,250000,500000,1000000,2000000,2500000,5000000].find(s => hi / s <= 5);
   for (let v = 0; v < hi; v += step) { el('line', {'class': 'gridl', x1: L, x2: W - R, y1: y(v), y2: y(v)}, g); el('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end'}, g).textContent = (v >= 1e6 ? (v/1e6).toLocaleString('nb-NO') + ' M' : (v/1000) + 'k'); }
-  const seen = {}; D.days.forEach((d, i) => { const yr = d.slice(0,4); if (d.slice(5,7) === '01' && !seen[yr]) { seen[yr] = 1; el('text', {x: x(i), y: H - 6, 'text-anchor': 'middle'}, g).textContent = yr; } });
+  const years = [...new Set(D.days.map(d => d.slice(0,4)))], every = Math.ceil(years.length / (nar ? 5 : 8));
+  const MN = ['jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'];
+  if (n < 600) {  // korte perioder: noen få måneder som etiketter
+   [0.1, 0.5, 0.9].forEach(f => { const i = Math.round(f * (n - 1)), d = D.days[i]; el('text', {x: x(i), y: H - 6, 'text-anchor': 'middle'}, g).textContent = MN[+d.slice(5,7) - 1] + ' ' + d.slice(2,4); });
+  } else {
+   const seen = {}; D.days.forEach((d, i) => { const yr = d.slice(0,4); if (i > 0 && !seen[yr] && d.slice(5,7) === '01' && years.indexOf(yr) % every === 0) { seen[yr] = 1; el('text', {x: x(i), y: H - 6, 'text-anchor': 'middle'}, g).textContent = yr; } });
+  }
   S.slice().reverse().forEach(([k, c, dash]) => el('path', {d: 'M' + D[k].map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' L'), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-dasharray': dash}, svg));
   const used = []; S.forEach(([k]) => { let ey = y(D[k][n-1]); while (used.some(u => Math.abs(u - ey) < 14)) ey += 14; used.push(ey);
-   el('text', {x: L + pw + 5, y: ey + 4, 'font-size': nar ? 10.5 : 12, 'font-weight': 600, fill: 'var(--text-primary)'}, svg).textContent = Math.round(D[k][n-1]/1000) + 'k'; });
+   const v = D[k][n-1]; el('text', {x: L + pw + 5, y: ey + 4, 'font-size': nar ? 10.5 : 12, 'font-weight': 600, fill: 'var(--text-primary)'}, svg).textContent = v >= 1e6 ? (v/1e6).toFixed(1).replace('.', ',') + ' M' : Math.round(v/1000) + 'k'; });
   const xh = el('line', {y1: T, y2: H - B, stroke: 'var(--text-secondary)', opacity: 0}, svg);
   const dots = S.map(([k, c]) => el('circle', {r: 4, fill: c, stroke: 'var(--surface-1)', 'stroke-width': 2, opacity: 0}, svg));
   const hit = el('rect', {x: L, y: T, width: pw, height: ph, fill: 'transparent'}, svg);
@@ -556,7 +567,22 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
   hit.addEventListener('mousemove', show); hit.addEventListener('mouseleave', hide);
   hit.addEventListener('touchstart', show, {passive: true}); hit.addEventListener('touchmove', show, {passive: true}); hit.addEventListener('touchend', () => setTimeout(hide, 1500));
  }
- draw(); let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
+ function select(k){
+  D = P.periods[k];
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  $('h-sub').textContent = 'Spar ' + kr(P.saving) + ' i måneden fra ' + D.start_label + ', med alle regler, kurtasje og spread' + (D.limited ? ' (data finnes bare fra ' + D.start_label + ')' : '');
+  $('t-model').textContent = kr(D.final_model); $('t-model-s').textContent = pc(D.irr_model) + ' per år';
+  $('t-index').textContent = kr(D.final_index); $('t-index-s').textContent = pc(D.irr_index) + ' per år';
+  $('t-contrib').textContent = kr(D.contrib); $('t-trades').textContent = D.n_buys + ' kjøp · ' + D.n_sells + ' salg';
+  $('t-mdd').textContent = pc(D.mdd_model); $('t-mdd-s').textContent = P.parking + ': ' + pc(D.mdd_index);
+  $('yearly').innerHTML = D.yearly.map(([y, a, b]) => '<tr><td>' + y + '</td><td class="n ' + (a > 0 ? 'pos' : 'neg') + '">' + pc(a) + '</td><td class="n ' + (b > 0 ? 'pos' : 'neg') + '">' + pc(b) + '</td></tr>').join('');
+  $('trades-sum').textContent = 'Alle handler i perioden (' + D.trades.length + ')';
+  $('trades').innerHTML = D.trades.slice().reverse().map(t => '<tr><td style="white-space:nowrap">' + t[0] + '</td><td>' + (t[1] === 'buy' ? 'Kjøp' : 'Salg') + '</td><td>' + t[2] + '</td><td class="n">' + kr(t[3]) + '</td><td class="n ' + ((t[4] || 0) > 0 ? 'pos' : 'neg') + '">' + (t[4] === null ? '' : pc(t[4])) + '</td></tr>').join('');
+  draw();
+ }
+ document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => select(b.dataset.k)));
+ select(P.default);
+ let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
 })();
 </script></body></html>"""
 
@@ -607,6 +633,60 @@ def plan_dates(today: date, m: dict) -> dict:
     return {"signal": signal, "trade": trade, "prep": prep, "trade_now": today == trade}
 
 
+PERIOD_YEARS = (1, 3, 5, 10, 20)
+
+
+def history_periods(store: Store, cfg: dict, U: "Universe", as_of: str, first_trade: str) -> tuple[list, str, str]:
+    """Forhåndsberegnede spareplaner for 1, 3, 5, 10 og 20 år (samme regler som modellen)."""
+    from .report import fmt_date
+
+    m = model_cfg(cfg)
+    names = issuer_names(store)
+    end = date.fromisoformat(as_of)
+    # Tidligste meningsfulle start: 12 mnd kurshistorikk og noen måneder med innsidedata
+    earliest = max(U.bdays[min(len(U.bdays) - 1, 260)], (date.fromisoformat(first_trade) + timedelta(days=60)).isoformat())
+    out, cache = [], {}
+    for y in PERIOD_YEARS:
+        want = date(end.year - y, end.month, min(end.day, 28)).isoformat()
+        start = max(want, earliest)
+        start = next((d for d in U.bdays if d >= start), start)
+        if start not in cache:
+            cache[start] = simulate(store, cfg, U, start, as_of)
+        sim = cache[start]
+        days = sim["days"]
+        if len(days) < 40:
+            continue
+        flow_days = {d for d, _ in sim["flows"][:-1]}
+        contrib_series, acc = [], 0.0
+        for d in days:
+            if d in flow_days:
+                acc += m["monthly_saving"]
+            contrib_series.append(acc)
+        nav, park = sim["nav"], [U.park[d] for d in days]
+        ym, yb = _yearly(nav, days), _yearly(park, days)
+        step = max(1, len(days) // 1200)
+        ix = list(range(0, len(days), step))
+        if ix[-1] != len(days) - 1:
+            ix.append(len(days) - 1)
+        out.append({
+            "key": str(y), "label": f"{y} år", "limited": earliest > want, "start": start, "start_label": fmt_date(start),
+            "days": [days[i] for i in ix], "a": [round(sim["values"][i]) for i in ix],
+            "b": [round(sim["index_values"][i]) for i in ix], "c": [round(contrib_series[i]) for i in ix],
+            "final_model": round(sim["values"][-1]), "final_index": round(sim["index_values"][-1]),
+            "irr_model": xirr(sim["flows"]),
+            "irr_index": xirr(sim["flows"][:-1] + [(days[-1], sim["index_values"][-1])]),
+            "contrib": round(-sum(cf for _, cf in sim["flows"][:-1])),
+            "n_buys": sum(t["action"] == "buy" for t in sim["log"]),
+            "n_sells": sum(t["action"] == "sell" for t in sim["log"]),
+            "mdd_model": _mdd(nav), "mdd_index": _mdd(park),
+            "yearly": [[yy, round(ym[yy], 4), round(yb[yy], 4)] for yy in ym],
+            "trades": [[t["date"], t["action"], t.get("name") or names.get(t["symbol"][:-3], t["symbol"][:-3]),
+                        round(t["amount"]), None if t.get("ret") is None else round(t["ret"], 4)] for t in sim["log"]],
+        })
+    default = "5" if any(p["key"] == "5" for p in out) else (out[-1]["key"] if out else "1")
+    return out, default, fmt_date(earliest) if earliest else ""
+
+
 def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | None = None,
                      today: date | None = None) -> dict | None:
     from jinja2 import Environment
@@ -622,8 +702,7 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
     first_trade = store.conn.execute("SELECT MIN(trade_date) FROM trades WHERE price > 0").fetchone()[0]
     if not first_trade:
         return None
-    start = (date.fromisoformat(first_trade) + timedelta(days=60)).isoformat()
-    sim = simulate(store, cfg, U, start, as_of)
+    periods, default_period, data_from = history_periods(store, cfg, U, as_of, first_trade)
     names = issuer_names(store)
     rows_cache: dict[str, list] = {}
 
@@ -658,15 +737,6 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
 
     today = today or date.today()
     pdates = plan_dates(today, m)
-    contrib = -sum(cf for _, cf in sim["flows"][:-1])
-    flow_days = {d for d, _ in sim["flows"][:-1]}
-    contrib_series, acc = [], 0.0
-    for d in sim["days"]:
-        if d in flow_days:
-            acc += m["monthly_saving"]
-        contrib_series.append(acc)
-    nav, bench = sim["nav"], [U.park[d] for d in sim["days"]]
-    ym, yb = _yearly(nav, sim["days"]), _yearly(bench, sim["days"])
     edit_url = f"https://github.com/{repo}/edit/main/portfolio.yaml" if repo else "portfolio.yaml"
 
     def kr(x):
@@ -679,8 +749,8 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
     env.globals.update(fmt_date=fmt_date, pct=pct, kr=kr, nok_price=nok_price,
                        weekday=lambda d: WEEKDAYS[d.weekday()],
                        fmt_short=lambda d: f"{WEEKDAYS[d.weekday()][:3].lower()} {d.day}.{d.month}.")
-    data = {"days": sim["days"], "a": [round(v) for v in sim["values"]],
-            "b": [round(v) for v in sim["index_values"]], "c": contrib_series, "parking": U.parking_name.capitalize()}
+    data = {"periods": {p["key"]: p for p in periods}, "default": default_period,
+            "parking": U.parking_name.capitalize(), "saving": m["monthly_saving"]}
     keep_n = int(od["n"] * m["buffer"])
     html = env.from_string(PAGE).render(
         as_of=as_of, next_reb=pdates["signal"], trade_day=pdates["trade"], prep_day=pdates["prep"],
@@ -688,11 +758,7 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
         od=od, example=example, holdings=holdings, cand=cand, names=names, edit_url=edit_url,
         need_from_fund=need_from_fund, keep_n=keep_n, top=cands[:max(20, keep_n + 4)],
         min_pos=m["min_position"], saving=m["monthly_saving"], window=cfg["ranking_window_days"],
-        sim=sim, irr_model=xirr(sim["flows"]),
-        irr_index=xirr(sim["flows"][:-1] + [(sim["days"][-1], sim["index_values"][-1])]),
-        contrib=contrib, n_buys=sum(t["action"] == "buy" for t in sim["log"]),
-        n_sells=sum(t["action"] == "sell" for t in sim["log"]),
-        yearly=[(y, ym[y], yb[y]) for y in ym], mdd_model=_mdd(nav), mdd_index=_mdd(bench),
+        periods=periods, default_period=default_period, data_from=data_from,
         m=m, months=", ".join(MONTH_NAMES[i - 1] for i in m["rebalance_months"]),
         parking_name=U.parking_name, growth_blocked=as_of < str(m["ask_growth_from"]) or today.isoformat() < str(m["ask_growth_from"]),
         data_json=Markup(json.dumps(data)))
