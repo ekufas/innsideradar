@@ -35,12 +35,15 @@ routine_penalty: 0.5   # innsider som kjøper samme måned hvert år = rutine
 
 # Selskapsnivå
 cluster_bonus: {2: 8, 3: 14, 4: 18}   # antall ulike innsidere som kjøper
+cluster_window_days: 30               # klynge = kjøp innen så mange dager (tom = hele rangeringsvinduet)
 mixed_roles_bonus: 5                  # både ledelse og styre kjøper
 repeat_buyer_bonus: 4                 # samme innsider kjøper på flere dager
 sell_penalty:
   net_seller: 15                      # innsidesalg > innsidekjøp i perioden
   multiple_sellers: 10                # 2+ innsidere selger
   ceo_cfo_sold: 5
+  rally_threshold: 0.30               # flere selgere/CEO-CFO-salg straffes bare etter oppgang (tom = alltid)
+  rally_days: 120                     # oppgang målt over så mange handelsdager før første salg
 already_up_penalty: {threshold: 0.30, points: 5}  # kursen har allerede steget mye
 
 tiers:            # selskapsscore -> nivå

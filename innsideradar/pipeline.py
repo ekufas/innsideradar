@@ -125,13 +125,15 @@ def refresh_prices(store: Store, cfg: dict, symbols: set[str], history_start: da
     todo: list[tuple[str, date]] = []
     for sym in symbols | {cfg["benchmark"]}:
         meta = store.price_meta(sym)
-        if meta and meta["last_fetch"] == today:
+        first = store.first_price_date(sym)
+        has_history = bool(first and first <= (need_from + timedelta(days=10)).isoformat())
+        if meta and meta["last_fetch"] == today and (not full or has_history or meta["missing"]):
             continue
         if meta and meta["missing"] and meta["last_fetch"] and \
                 (date.today() - date.fromisoformat(meta["last_fetch"])).days < 7:
             continue  # symbol uten kursdata – prøv igjen om en uke
-        first, last = store.first_price_date(sym), store.last_price_date(sym)
-        if first and last and not full:
+        last = store.last_price_date(sym)
+        if first and last and (not full or has_history):
             todo.append((sym, date.fromisoformat(last) - timedelta(days=7)))  # bare nye dager
         else:
             todo.append((sym, need_from))

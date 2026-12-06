@@ -97,7 +97,7 @@ def build_report(store: Store, cfg: dict, period: str, as_of: date) -> dict:
     min_tier = cfg["tiers"]["svakt"]
     top = [c for c in ranked if c.score >= min_tier][:25]
     sell_watch = sorted([c for c in ranked if c.sell_value and c.sell_value > c.buy_value],
-                        key=lambda c: -c.sell_value)[:10]
+                        key=lambda c: (-any("selger" in w for w in c.warnings), -c.sell_value))[:10]
 
     in_period = [t for t in history if start.isoformat() <= t["trade_date"] <= as_of.isoformat()]
     new_buys = []
@@ -214,7 +214,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 {% if r.sell_watch %}
 <h2>Følg med: netto innsidesalg</h2>
 <div class="scroll"><table><tr><th>Selskap</th><th class="n">Solgt</th><th class="n">Kjøpt</th></tr>
-{% for c in r.sell_watch %}<tr><td>{{ c.issuer_name }} <span class="tick">{{ c.issuer_sign }}</span></td><td class="n">{{ nok(c.sell_value) }}</td><td class="n">{{ nok(c.buy_value) }}</td></tr>{% endfor %}
+{% for c in r.sell_watch %}<tr><td>{{ c.issuer_name }} <span class="tick">{{ c.issuer_sign }}</span>{% for w in c.warnings if 'selger' in w or 'solgt' in w %}<br><span class="warn" style="font-size:13px">⚠ {{ w }}</span>{% endfor %}</td><td class="n">{{ nok(c.sell_value) }}</td><td class="n">{{ nok(c.buy_value) }}</td></tr>{% endfor %}
 </table></div>{% endif %}
 
 {% if r.follow_up %}

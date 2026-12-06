@@ -156,3 +156,36 @@ def test_clean_rows_removes_spikes_and_adjusts_splits():
     closes = [c for _, c, _ in cleaned]
     assert 300 not in closes                       # sprett fjernet
     assert max(c / p for p, c in zip(closes, closes[1:])) < 1.5   # ingen kunstige hopp igjen
+
+
+def _t(i, d, insider, role="BOARD", action="buy", value=500_000):
+    return {"id": i, "message_id": i, "issuer_sign": "X", "issuer_name": "X ASA", "trade_date": d,
+            "action": action, "kind": "market", "shares": value / 10, "price": 10.0, "value": value,
+            "holding_after": None, "insider": insider, "role": role, "flags": []}
+
+
+def test_cluster_window_counts_only_close_buys():
+    from innsideradar.scoring import rank_companies
+    cfg = load_config()
+    spread_out = [_t(1, "2026-08-01", "A"), _t(2, "2026-09-15", "B"), _t(3, "2026-10-30", "C")]
+    close = [_t(1, "2026-10-01", "A"), _t(2, "2026-10-10", "B"), _t(3, "2026-10-20", "C")]
+    as_of = date(2026, 11, 1)
+    s_far = rank_companies(spread_out, as_of, cfg, lambda s: [])[0]
+    s_close = rank_companies(close, as_of, cfg, lambda s: [])[0]
+    assert s_close.n_insiders == 3 and s_far.n_insiders == 1
+
+
+def test_sell_penalty_only_after_rally():
+    from innsideradar.scoring import rank_companies
+    cfg = load_config()
+    trades = [_t(1, "2026-10-01", "A", "CEO"), _t(2, "2026-10-20", "B", "CEO", "sell", 100_000),
+              _t(3, "2026-10-21", "C", "CFO", "sell", 100_000)]
+    as_of = date(2026, 11, 1)
+    def flat(s):
+        return [((date(2026, 1, 1) + timedelta(days=i)).isoformat(), 10.0, 1e5) for i in range(300)]
+    def rally(s):
+        return [((date(2026, 1, 1) + timedelta(days=i)).isoformat(), 5 + i * 0.03, 1e5) for i in range(300)]
+    a = rank_companies(trades, as_of, cfg, flat)[0]
+    b = rank_companies(trades, as_of, cfg, rally)[0]
+    assert not any("selger" in w for w in a.warnings)
+    assert any("selger" in w for w in b.warnings)

@@ -162,6 +162,43 @@ def score_trade(t: dict, rows: PriceRows, cfg: dict, routine: set | None = None)
                       increase=increase, change_60d=chg, adv=adv)
 
 
+def _best_cluster(buys: list[dict], window_days: int) -> list[dict]:
+    """Kjøpene i det tidsvinduet (f.eks. 30 dager) med flest ulike innsidere."""
+    best: list[dict] = []
+    for t in buys:
+        end = date.fromisoformat(t["trade_date"])
+        group = [u for u in buys if 0 <= (end - date.fromisoformat(u["trade_date"])).days <= window_days]
+        if len({insider_key(u) for u in group}) > len({insider_key(u) for u in best}):
+            best = group
+    return best or buys
+
+
+def _sell_penalty(sells, buy_value, sell_value, rows, as_of_s, cfg, warnings) -> float:
+    """Trekk for innsidesalg. Enkeltsalg er sjelden negativt; koordinert salg etter oppgang er det."""
+    if not sells:
+        return 0.0
+    sp = cfg["sell_penalty"]
+    pen = 0.0
+    if sell_value > buy_value:
+        pen += sp["net_seller"]
+        warnings.append(f"innsidere har solgt mer enn de har kjøpt ({_nok(sell_value)})")
+    n_sellers = len({insider_key(t) for t in sells})
+    ceo_cfo = any(t.get("role") in ("CEO", "CFO") for t in sells)
+    rally_thr = sp.get("rally_threshold")
+    rally = None
+    if rally_thr is not None and rows:
+        first_sell = min(t["trade_date"] for t in sells)
+        rally = change_before(rows, first_sell, sp.get("rally_days", 120))
+    if rally_thr is None or (rally is not None and rally >= rally_thr):
+        if n_sellers >= 2:
+            pen += sp["multiple_sellers"]
+            warnings.append("flere innsidere selger" + (f" etter oppgang ({_pct(rally)})" if rally is not None else ""))
+        if ceo_cfo:
+            pen += sp["ceo_cfo_sold"]
+            warnings.append("CEO/CFO har solgt" + (" etter oppgang" if rally is not None else ""))
+    return pen
+
+
 def _tier(score: float, tiers: dict) -> str:
     if score >= tiers["sterkt"]:
         return "Sterkt"
@@ -199,8 +236,12 @@ def rank_companies(
         sells = [t for t in ts if t["action"] == "sell" and t["kind"] == "market"]
         if not buys:
             if sells:  # tas med som varsel, men uten score
+                w: list[str] = []
+                sv = sum(s["value"] for s in sells)
+                _sell_penalty(sells, 0, sv, rows, as_of_s, cfg, w)
                 out.append(CompanySignal(sign, ts[0]["issuer_name"], 0, "—", [], sells,
-                                         sell_value=sum(s["value"] for s in sells)))
+                                         warnings=[x for x in w if not x.startswith("innsidere har solgt")],
+                                         sell_value=sv))
             continue
 
         if score_cache is not None:
@@ -218,14 +259,15 @@ def rank_companies(
         reasons: list[str] = []
         warnings: list[str] = []
 
-        insiders = {insider_key(t) for t in buys}
-        n = len(insiders)
+        cw = cfg.get("cluster_window_days")
+        cluster_buys = _best_cluster(buys, cw) if cw else buys
+        n = len({insider_key(t) for t in cluster_buys})
         bonus_table = cfg["cluster_bonus"]
         cluster = max((v for k, v in bonus_table.items() if n >= k), default=0)
         if cluster:
             score += cluster
-            reasons.append(f"{n} ulike innsidere har kjøpt")
-        roles = {t.get("role") for t in buys}
+            reasons.append(f"{n} ulike innsidere har kjøpt" + (f" innen {cw} dager" if cw else ""))
+        roles = {t.get("role") for t in cluster_buys}
         if roles & LEADERSHIP and roles & BOARD:
             score += cfg["mixed_roles_bonus"]
             reasons.append("både ledelse og styre kjøper")
@@ -238,17 +280,7 @@ def rank_companies(
 
         buy_value = sum(t["value"] for t in buys)
         sell_value = sum(t["value"] for t in sells)
-        sp = cfg["sell_penalty"]
-        if sells:
-            if sell_value > buy_value:
-                score -= sp["net_seller"]
-                warnings.append(f"innsidere har solgt mer enn de har kjøpt ({_nok(sell_value)})")
-            if len({insider_key(t) for t in sells}) >= 2:
-                score -= sp["multiple_sellers"]
-                warnings.append("flere innsidere selger")
-            if any(t.get("role") in ("CEO", "CFO") for t in sells):
-                score -= sp["ceo_cfo_sold"]
-                warnings.append("CEO/CFO har solgt")
+        score -= _sell_penalty(sells, buy_value, sell_value, rows, as_of_s, cfg, warnings)
 
         first_buy = min(t["trade_date"] for t in buys)
         ret = return_between(rows, first_buy, as_of_s) if rows else None
