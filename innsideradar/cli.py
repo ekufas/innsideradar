@@ -85,6 +85,20 @@ def cmd_run(args, cfg, store):
             print("Varsel sendt")
 
 
+def cmd_universe(args, cfg, store):
+    """Hent kurser for alle selskaper som har sendt innsidemeldinger (≈ hele Oslo Børs)."""
+    from .pipeline import refresh_prices
+    from .prices import yahoo_symbol
+
+    signs = [r[0] for r in store.conn.execute(
+        "SELECT DISTINCT issuer_sign FROM messages WHERE issuer_sign <> ''")]
+    symbols = {yahoo_symbol(s, cfg.get("symbol_overrides")) for s in signs}
+    start = date.fromisoformat(args.from_date)
+    n = refresh_prices(store, cfg, symbols, start + timedelta(days=150), full=True)
+    with_data = store.conn.execute("SELECT COUNT(DISTINCT symbol) FROM prices").fetchone()[0]
+    print(f"Kurser hentet for {n} symboler · {with_data} symboler med kursdata totalt")
+
+
 def cmd_backtest(args, cfg, store):
     from .backtest import format_backtest, run_backtest
 
@@ -195,6 +209,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--from", dest="from_date")
     p.add_argument("--to", dest="to_date")
     p.set_defaults(func=cmd_backtest)
+
+    p = sub.add_parser("universe", help="hent kurser for hele børsen (for strategitester)")
+    p.add_argument("--from", dest="from_date", default="2019-06-01")
+    p.set_defaults(func=cmd_universe)
 
     p = sub.add_parser("show", help="vis innsidehandler for ett selskap")
     p.add_argument("ticker")

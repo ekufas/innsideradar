@@ -9,7 +9,7 @@ on:
         description: "Hva skal kjøres?"
         default: run
         type: choice
-        options: [run, backfill, backtest, reparse, doctor]
+        options: [run, backfill, backtest, reparse, universe, doctor]
       period:
         description: "Rapport (auto = dag/uke/måned/år etter dato)"
         default: auto
@@ -73,6 +73,10 @@ jobs:
       - name: Backtest
         if: env.ACTION == 'backtest'
         run: python -m innsideradar backtest
+
+      - name: Hent kurser for hele børsen
+        if: env.ACTION == 'universe'
+        run: python -m innsideradar universe --from 2019-06-01
 
       - name: Tolk meldinger på nytt
         if: env.ACTION == 'reparse'
