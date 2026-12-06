@@ -178,6 +178,7 @@ def rank_companies(
     cfg: dict,
     price_rows: Callable[[str], PriceRows],
     history: list[dict] | None = None,
+    score_cache: dict | None = None,
 ) -> list[CompanySignal]:
     """Rangér selskaper basert på innsidehandler i rangeringsvinduet før `as_of`."""
     window = cfg["ranking_window_days"]
@@ -202,7 +203,14 @@ def rank_companies(
                                          sell_value=sum(s["value"] for s in sells)))
             continue
 
-        scored = [score_trade(t, rows, cfg, routine) for t in buys]
+        if score_cache is not None:
+            scored = []
+            for t in buys:
+                if t["id"] not in score_cache:
+                    score_cache[t["id"]] = score_trade(t, rows, cfg, routine)
+                scored.append(score_cache[t["id"]])
+        else:
+            scored = [score_trade(t, rows, cfg, routine) for t in buys]
         decayed = sorted(
             (s.score * 0.5 ** ((as_of - date.fromisoformat(s.trade["trade_date"])).days / half_life)
              for s in scored), reverse=True)

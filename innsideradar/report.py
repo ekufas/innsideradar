@@ -337,7 +337,7 @@ def write_index(cfg: dict) -> None:
     out = Path(cfg["reports_dir"])
     labels = [("siste-daily.html", "Dagsrapport"), ("siste-weekly.html", "Ukesrapport"),
               ("siste-monthly.html", "Månedsrapport"), ("siste-yearly.html", "Årsrapport"),
-              ("backtest.txt", "Backtest")]
+              ("historikk.html", "Historiske resultater 2023 →"), ("backtest.txt", "Backtest (tall)")]
     links = [(f, l) for f, l in labels if (out / f).exists()]
     top, as_of = [], ""
     rj = out / "rangering.json"
@@ -347,3 +347,233 @@ def write_index(cfg: dict) -> None:
         top = [c for c in data["signals"] if c["tier"] != "—"][:10]
     html = Environment(autoescape=True).from_string(INDEX).render(links=links, top=top, as_of=as_of)
     (out / "index.html").write_text(html, encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Historikk: simulert portefølje 2023 → i dag
+# ---------------------------------------------------------------------------
+HISTORY = r"""<!DOCTYPE html><html lang="no"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Innsideradar – historiske resultater</title>
+<style>
+.viz-root{color-scheme:light;--bg:#fafaf8;--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;
+--line:#e4e3de;--grid:#ecebe6;--series-1:#257de0;--series-2:#f47230;--bench:#8a8a85;--pos:#1e7a46;--neg:#b3401a;--accent:#1f5f8b}
+@media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;--bg:#161615;--surface-1:#1e1e1d;--text-primary:#efefef;
+--text-secondary:#9c9c9c;--line:#2d2d2b;--grid:#2a2a28;--series-1:#338ced;--series-2:#e76624;--bench:#8b8b85;--pos:#4cc783;--neg:#f08a64;--accent:#6fb0dd}}
+*{box-sizing:border-box}body{margin:0}
+.viz-root{background:var(--bg);color:var(--text-primary);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;min-height:100vh}
+main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+a{color:var(--accent);text-decoration:none}h1{font-size:23px;margin:6px 0 2px}h2{font-size:17px;margin:30px 0 10px}
+.sub{color:var(--text-secondary);margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile .k{font-size:13px;color:var(--text-secondary)}.tile .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .s{font-size:13px;color:var(--text-secondary)}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:14px 12px 8px;margin-top:14px;position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text-secondary);margin:0 4px 6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.axis text{fill:var(--text-secondary);font-size:11px}.gridl{stroke:var(--grid);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:8px;
+padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap}
+.tip b{font-variant-numeric:tabular-nums}.tip i{display:inline-block;width:10px;height:2px;margin-right:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pos{color:var(--pos)}.neg{color:var(--neg)}td.d{white-space:nowrap}
+.scroll{overflow-x:auto}.note{font-size:13px;color:var(--text-secondary);border-left:3px solid var(--line);padding:4px 12px;margin-top:24px}
+.note li{margin:3px 0}details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14px}
+</style></head><body class="viz-root"><main>
+<a href="index.html">‹ Innsideradar</a>
+<h1>Historiske resultater</h1>
+<p class="sub">Simulert: hva om strategien var fulgt slavisk fra {{ fmt_date(days[0]) }} til {{ fmt_date(days[-1]) }}</p>
+
+<div class="tiles">
+ <div class="tile"><div class="k">100 000 kr i «Sterkt»-strategien</div><div class="v">{{ kr(100000 * (1 + s1.total)) }}</div><div class="s">{{ pct(s1.total) }} totalt · {{ pct(s1.cagr) }} per år</div></div>
+ <div class="tile"><div class="k">Samme beløp i OSEBX</div><div class="v">{{ kr(100000 * (1 + sb.total)) }}</div><div class="s">{{ pct(sb.total) }} totalt · {{ pct(sb.cagr) }} per år</div></div>
+ <div class="tile"><div class="k">Handler («Sterkt»)</div><div class="v">{{ t1|length }}</div><div class="s">{{ pct(hit1, False) }} ga gevinst · snitt {{ pct(avg1) }} per handel</div></div>
+ <div class="tile"><div class="k">Største fall fra topp</div><div class="v">{{ pct(s1.mdd) }}</div><div class="s">OSEBX: {{ pct(sb.mdd) }}</div></div>
+</div>
+
+<div class="card" id="chart">
+ <div class="legend">
+  <span><i style="border-color:var(--series-1)"></i>{{ labels.sterkt }}</span>
+  <span><i style="border-color:var(--series-2)"></i>{{ labels.moderat }}</span>
+  <span><i style="border-color:var(--bench);border-top-style:dashed"></i>OSEBX (referanse)</span>
+ </div>
+ <div id="plot" role="img" aria-label="Verdiutvikling for 100 000 kr i strategiene sammenlignet med OSEBX"></div>
+ <div class="tip" id="tip"></div>
+</div>
+
+<h2>År for år</h2>
+<div class="scroll"><table>
+<tr><th>År</th><th class="n">«Sterkt»</th><th class="n">«Sterkt» + «Moderat»</th><th class="n">OSEBX</th></tr>
+{% for y in s1.yearly %}<tr><td>{{ y }}{% if loop.first or loop.last %}<span style="color:var(--text-secondary)">*</span>{% endif %}</td>
+<td class="n {{ cls(s1.yearly[y]) }}">{{ pct(s1.yearly[y]) }}</td><td class="n {{ cls(s2.yearly[y]) }}">{{ pct(s2.yearly[y]) }}</td><td class="n {{ cls(sb.yearly[y]) }}">{{ pct(sb.yearly[y]) }}</td></tr>{% endfor %}
+<tr><td><b>Totalt</b></td><td class="n"><b>{{ pct(s1.total) }}</b></td><td class="n"><b>{{ pct(s2.total) }}</b></td><td class="n"><b>{{ pct(sb.total) }}</b></td></tr>
+</table></div>
+<p class="sub" style="font-size:13px;margin-top:6px">* Delvis år.</p>
+
+<h2>Beste og dårligste handler («Sterkt»)</h2>
+<div class="scroll"><table>
+<tr><th>Selskap</th><th>Kjøpt</th><th>Solgt</th><th class="n">Avkastning</th></tr>
+{% for t in best %}<tr><td>{{ t.name }}</td><td class="d">{{ dm(t.buy) }}</td><td class="d">{{ dm(t.sell) }}{% if t.open %} (åpen){% endif %}</td><td class="n pos">{{ pct(t.ret) }}</td></tr>{% endfor %}
+<tr><td colspan="4" style="color:var(--text-secondary);text-align:center">…</td></tr>
+{% for t in worst %}<tr><td>{{ t.name }}</td><td class="d">{{ dm(t.buy) }}</td><td class="d">{{ dm(t.sell) }}{% if t.open %} (åpen){% endif %}</td><td class="n neg">{{ pct(t.ret) }}</td></tr>{% endfor %}
+</table></div>
+
+<details><summary>Vis alle {{ t1|length }} handler («Sterkt»)</summary>
+<div class="scroll"><table><tr><th>Selskap</th><th>Kjøpt</th><th>Solgt</th><th class="n">Avkastning</th></tr>
+{% for t in t1|reverse %}<tr><td>{{ t.name }}</td><td class="d">{{ dm(t.buy) }}</td><td class="d">{{ dm(t.sell) }}{% if t.open %} (åpen){% endif %}</td><td class="n {{ cls(t.ret) }}">{{ pct(t.ret) }}</td></tr>{% endfor %}
+</table></div></details>
+
+<details><summary>Vis månedstall (verdi av 100 000 kr)</summary>
+<div class="scroll"><table><tr><th>Måned</th><th class="n">«Sterkt»</th><th class="n">«Sterkt» + «Moderat»</th><th class="n">OSEBX</th></tr>
+{% for m in monthly %}<tr><td>{{ m.d }}</td><td class="n">{{ kr(m.a) }}</td><td class="n">{{ kr(m.b) }}</td><td class="n">{{ kr(m.c) }}</td></tr>{% endfor %}
+</table></div></details>
+
+<div class="note"><b>Slik er simuleringen gjort</b><ul>
+<li>Rangeringen er regnet ut hver handelsdag med bare de innsidemeldingene som var publisert da – ingen etterpåklokskap.</li>
+<li>Når et selskap når terskelen (score ≥ {{ tiers.sterkt }} for «Sterkt», ≥ {{ tiers.moderat }} for «Moderat»), kjøpes aksjen til sluttkurs neste handelsdag og selges etter {{ hold }} handelsdager (≈ 3 måneder).</li>
+<li>Pengene fordeles likt mellom aksjene som eies til enhver tid. Uten åpne posisjoner står pengene i kontanter uten rente.</li>
+<li>0,2 % kurtasje/spread er trukket fra ved både kjøp og salg. Skatt er ikke trukket fra (ASK utsetter skatten).</li>
+<li><b>Viktige forbehold:</b> {{ skipped }} signaler manglet kursdata (ofte avnoterte eller konkursrammede selskaper) og er utelatt – det trekker resultatet opp.
+Kjøp i småselskaper til sluttkurs er ikke alltid mulig i praksis. Perioden er kort, noen få store vinnere betyr mye, og vektene i modellen ble valgt før testen, men kan likevel passe tilfeldig godt til akkurat denne perioden.
+Historisk avkastning er ingen garanti for fremtidig avkastning.</li></ul></div>
+</main>
+<script>
+(function(){
+ const D = {{ data_json }};
+ const plot = document.getElementById('plot'), tip = document.getElementById('tip'), card = document.getElementById('chart');
+ const NS = 'http://www.w3.org/2000/svg';
+ const series = [['a','var(--series-1)','',D.labels[0]],['b','var(--series-2)','',D.labels[1]],['c','var(--bench)','5 4',D.labels[2]]];
+ const kr = v => Math.round(v*100000).toLocaleString('nb-NO') + ' kr';
+ function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+ function draw(){
+  plot.innerHTML = '';
+  const W = plot.clientWidth, narrow = W < 500, H = narrow ? 270 : 340, L = 40, R = narrow ? 84 : 100, T = 10, B = 24;
+  const pw = W - L - R, ph = H - T - B, n = D.days.length;
+  const all = D.a.concat(D.b, D.c); let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * .06; lo -= pad; hi += pad;
+  const x = i => L + i * pw / (n - 1), y = v => T + (hi - v) / (hi - lo) * ph;
+  const svg = el('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, plot);
+  const g = el('g', {'class': 'axis'}, svg);
+  const span = (hi - lo) * 100000, step = [10000,20000,25000,50000,100000,200000].find(s => span / s <= (W < 500 ? 5 : 6));
+  for (let v = Math.ceil(lo * 100000 / step) * step; v < hi * 100000; v += step) {
+   el('line', {'class': 'gridl', x1: L, x2: W - R, y1: y(v/100000), y2: y(v/100000)}, g);
+   el('text', {x: L - 6, y: y(v/100000) + 4, 'text-anchor': 'end'}, g).textContent = (v/1000) + 'k';
+  }
+  let seen = {};
+  D.days.forEach((d, i) => { const yr = d.slice(0,4); if (d.slice(5,7) === '01' && !seen[yr]) { seen[yr] = 1; el('text', {x: x(i), y: H - 6, 'text-anchor': 'middle'}, g).textContent = yr; } });
+  const used = [];
+  series.slice().reverse().forEach(([k, col, dash]) => {
+   el('path', {d: 'M' + D[k].map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' L'), fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': dash}, svg);
+  });
+  series.forEach(([k, col, dash, lab]) => {
+   let ey = y(D[k][n-1]); while (used.some(u => Math.abs(u - ey) < 14)) ey += 14; used.push(ey);
+   el('text', {x: L + pw + 5, y: ey + 4, 'font-size': narrow ? 10.5 : 12, 'font-weight': 600, fill: 'var(--text-primary)'}, svg).textContent = lab + ' ' + Math.round(D[k][n-1]*100) + 'k';
+  });
+  const xh = el('line', {y1: T, y2: H - B, stroke: 'var(--text-secondary)', 'stroke-width': 1, opacity: 0}, svg);
+  const dots = series.map(([k, col]) => el('circle', {r: 4, fill: col, stroke: 'var(--surface-1)', 'stroke-width': 2, opacity: 0}, svg));
+  const hit = el('rect', {x: L, y: T, width: pw, height: ph, fill: 'transparent'}, svg);
+  function show(ev){
+   const e = ev.touches ? ev.touches[0] : ev, r = svg.getBoundingClientRect();
+   let i = Math.round((e.clientX - r.left - L) / pw * (n - 1)); i = Math.max(0, Math.min(n - 1, i));
+   xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('opacity', .5);
+   series.forEach(([k], j) => { dots[j].setAttribute('cx', x(i)); dots[j].setAttribute('cy', y(D[k][i])); dots[j].setAttribute('opacity', 1); });
+   tip.innerHTML = '<div style="color:var(--text-secondary);margin-bottom:3px">' + D.days[i] + '</div>' +
+    series.map(([k, col, d, lab]) => '<div><i style="background:' + col + '"></i>' + lab + ' <b>' + kr(D[k][i]) + '</b></div>').join('');
+   tip.style.display = 'block';
+   const cr = card.getBoundingClientRect(), px = r.left - cr.left + x(i);
+   let left = px + 14; if (left + tip.offsetWidth > cr.width - 4) left = px - tip.offsetWidth - 14;
+   tip.style.left = Math.max(4, left) + 'px'; tip.style.top = '44px';
+  }
+  function hide(){ tip.style.display = 'none'; xh.setAttribute('opacity', 0); dots.forEach(d => d.setAttribute('opacity', 0)); }
+  hit.addEventListener('mousemove', show); hit.addEventListener('mouseleave', hide);
+  hit.addEventListener('touchstart', show, {passive: true}); hit.addEventListener('touchmove', show, {passive: true});
+  hit.addEventListener('touchend', () => setTimeout(hide, 1500));
+ }
+ draw(); let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
+})();
+</script>
+</body></html>"""
+
+
+def write_history(store: Store, cfg: dict) -> Path | None:
+    """Lag reports/historikk.html med simulert portefølje fra første data til i dag."""
+    from .backtest import STRATEGIES, simulate_portfolios, summarize
+
+    first = store.conn.execute("SELECT MIN(trade_date) FROM trades WHERE price > 0").fetchone()[0]
+    if not first:
+        return None
+    # Start når vi har nok historikk til at rangeringen er meningsfull
+    start = date.fromisoformat(first) + timedelta(days=60)
+    sim = simulate_portfolios(store, cfg, start, date.today())
+    if not sim or len(sim["days"]) < 30:
+        return None
+    days = sim["days"]
+    a, b, c = sim["series"]["sterkt"], sim["series"]["moderat"], sim["series"]["bench"]
+    s1, s2, sb = summarize(a, days), summarize(b, days), summarize(c, days)
+    t1 = sim["trades"]["sterkt"]
+    rets = [t["ret"] for t in t1]
+
+    W, H, L, R, T, B = 720, 340, 52, 92, 12, 28
+    pw, ph = W - L - R, H - T - B
+    ymin, ymax = min(a + b + c), max(a + b + c)
+    pad = (ymax - ymin) * 0.06
+    ymin, ymax = ymin - pad, ymax + pad
+    dx = pw / (len(days) - 1)
+
+    def y(v):
+        return T + (ymax - v) / (ymax - ymin) * ph
+
+    def path(series):
+        return "M" + " L".join(f"{L + i * dx:.1f},{y(v):.1f}" for i, v in enumerate(series))
+
+    # Y-akse: pene steg i kroner (verdi av 100 000)
+    span = (ymax - ymin) * 100_000
+    step = next(s for s in (10_000, 20_000, 25_000, 50_000, 100_000, 200_000) if span / s <= 6)
+    yticks, v = [], (int(ymin * 100_000 / step) + 1) * step
+    while v < ymax * 100_000:
+        yticks.append((round(y(v / 100_000), 1), f"{v // 1000:.0f}k"))
+        v += step
+    xticks, seen = [], set()
+    for i, d in enumerate(days):
+        if d[:4] not in seen and d[5:7] == "01":
+            seen.add(d[:4])
+            xticks.append((round(L + i * dx, 1), d[:4]))
+    ends, used = [], []
+    for series, lab in ((a, "Sterkt"), (b, "+Moderat"), (c, "OSEBX")):
+        ey = y(series[-1])
+        while any(abs(ey - u) < 14 for u in used):
+            ey += 14
+        used.append(ey)
+        ends.append({"x": L + pw, "y": ey, "label": f"{lab} {series[-1] * 100:.0f}k"})
+
+    monthly, last_m = [], None
+    for i, d in enumerate(days):
+        if d[:7] != last_m or i == len(days) - 1:
+            if last_m is not None:
+                j = i - 1 if d[:7] != last_m else i
+                monthly.append({"d": days[j][:7], "a": a[j], "b": b[j], "c": c[j]})
+            last_m = d[:7]
+
+    def kr(x):
+        return f"{x * (100_000 if x < 50 else 1):,.0f} kr".replace(",", " ")
+
+    data = {"days": days, "a": [round(x, 4) for x in a], "b": [round(x, 4) for x in b],
+            "c": [round(x, 4) for x in c], "labels": ["Sterkt", "+Moderat", "OSEBX"]}
+    env = Environment(autoescape=True)
+    from markupsafe import Markup
+    env.globals.update(fmt_date=fmt_date, pct=pct, cls=lambda v: "pos" if v > 0 else "neg")
+    html = env.from_string(HISTORY).render(
+        days=days, s1=s1, s2=s2, sb=sb, t1=t1, hit1=sum(r > 0 for r in rets) / len(rets) if rets else 0,
+        avg1=sum(rets) / len(rets) if rets else 0, labels={k: v["label"] for k, v in STRATEGIES.items()},
+        W=W, H=H, L=L, R=R, T=T, B=B, yticks=yticks, xticks=xticks, ends=ends,
+        paths={"sterkt": path(a), "moderat": path(b), "bench": path(c)},
+        best=sorted(t1, key=lambda t: -t["ret"])[:5], worst=sorted(t1, key=lambda t: t["ret"])[:5],
+        monthly=monthly, dm=lambda d: f"{d[8:10]}.{d[5:7]}.{d[2:4]}", kr=lambda x: f"{x * 100_000:,.0f} kr".replace(",", " ") if x < 50 else f"{x:,.0f} kr".replace(",", " "),
+        tiers=cfg["tiers"], hold=sim["hold_days"], skipped=sim["skipped"]["sterkt"],
+        data_json=Markup(json.dumps(data)))
+    out = Path(cfg["reports_dir"]) / "historikk.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    return out

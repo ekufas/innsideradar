@@ -60,6 +60,29 @@ class YahooPrices:
             return []
 
 
+def clean_rows(rows: list[tuple[str, float, float]]) -> list[tuple[str, float, float]]:
+    """Rens åpenbare feil i Yahoo-data for små selskaper.
+
+    * Enkeltdager som spretter opp/ned og tilbake (f.eks. 11 -> 324 -> 11) fjernes.
+    * Varige hopp større enn ×2,5 eller mindre enn ×0,4 på én dag behandles som en
+      ujustert aksjespleis/-splitt: tidligere kurser skaleres slik at serien henger sammen.
+    """
+    if len(rows) < 3:
+        return rows
+    out = [rows[0]]
+    for i in range(1, len(rows)):
+        d, c, v = rows[i]
+        prev = out[-1][1]
+        nxt = rows[i + 1][1] if i + 1 < len(rows) else None
+        r = c / prev if prev else 1
+        if nxt and (r > 1.8 or r < 0.55) and 0.7 < nxt / prev < 1.43:
+            continue  # sprett og tilbake neste dag -> feil datapunkt
+        if r > 2.5 or r < 0.4:
+            out = [(od, oc * r, ov / r if r else ov) for od, oc, ov in out]
+        out.append((d, c, v))
+    return out
+
+
 # -- beregninger på lagrede kursserier ---------------------------------------
 
 def _index_on_or_before(rows: list[tuple[str, float, float]], d: str) -> int | None:

@@ -175,8 +175,9 @@ class Store:
         return self.conn.execute("SELECT * FROM price_meta WHERE symbol=?", (symbol,)).fetchone()
 
     def prices(self, symbol: str) -> list[tuple[str, float, float]]:
-        return [(r["date"], r["close"], r["volume"]) for r in self.conn.execute(
-            "SELECT date, close, volume FROM prices WHERE symbol=? ORDER BY date", (symbol,))]
+        from .prices import clean_rows
+        return clean_rows([(r["date"], r["close"], r["volume"]) for r in self.conn.execute(
+            "SELECT date, close, volume FROM prices WHERE symbol=? ORDER BY date", (symbol,))])
 
     def last_price_date(self, symbol: str) -> str | None:
         r = self.conn.execute("SELECT MAX(date) FROM prices WHERE symbol=?", (symbol,)).fetchone()

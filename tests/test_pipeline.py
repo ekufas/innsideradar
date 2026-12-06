@@ -137,3 +137,22 @@ def test_backtest_runs(env):
     assert "Sterkt" in tiers
     alfa = next(e for e in bt["events"] if e.issuer_sign == "ALFA")
     assert alfa.excess["1 mnd"] is not None and alfa.excess["1 mnd"] > 0
+
+
+def test_history_page(env):
+    from innsideradar.report import write_history
+    cfg, store, _ = env
+    out = write_history(store, cfg)
+    # Testdataene dekker bare én måned – siden lages likevel når det finnes nok handelsdager
+    if out:
+        html = out.read_text()
+        assert "Historiske resultater" in html and "OSEBX" in html
+
+
+def test_clean_rows_removes_spikes_and_adjusts_splits():
+    from innsideradar.prices import clean_rows
+    rows = [("2024-01-0%d" % i, c, 100) for i, c in enumerate([10, 10.5, 300, 10.4, 10.6, 1.06, 1.1], 1)]
+    cleaned = clean_rows(rows)
+    closes = [c for _, c, _ in cleaned]
+    assert 300 not in closes                       # sprett fjernet
+    assert max(c / p for p, c in zip(closes, closes[1:])) < 1.5   # ingen kunstige hopp igjen

@@ -55,6 +55,14 @@ def cmd_report(args, cfg, store):
     if not periods:
         print("Ingen rapport i dag (helg).")
     reports = []
+    if periods or args.period != "auto":
+        from .report import write_history
+        try:
+            h = write_history(store, cfg)
+            if h:
+                print(f"Historikk: {h}")
+        except Exception as exc:  # historikken skal aldri stoppe dagsrapporten
+            logging.warning("Historikk feilet: %s", exc)
     for p in periods:
         r = write_report(store, cfg, p, as_of)
         reports.append(r)
