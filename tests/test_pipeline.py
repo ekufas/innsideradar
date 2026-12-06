@@ -1,0 +1,139 @@
+"""Ende-til-ende-test med simulert Newsweb og Yahoo (ingen nettverk)."""
+
+from datetime import date, timedelta
+
+import pytest
+
+from innsideradar.backtest import run_backtest
+from innsideradar.config import load_config
+from innsideradar.pipeline import update
+from innsideradar.report import write_report
+from innsideradar.store import Store
+
+AS_OF = date(2026, 11, 30)
+
+
+def d(days_ago: int) -> str:
+    return (AS_OF - timedelta(days=days_ago)).isoformat() + "T18:00:00Z"
+
+
+MESSAGES = [
+    # Selskap A: klyngekjøp etter kursfall, engelsk + norsk tvilling for første kjøp
+    dict(messageId=1, publishedTime=d(6), issuerSign="ALFA", issuerName="Alfa Tech ASA", title="Trade by primary insider",
+         body="Kari Nilsen, CEO of Alfa Tech ASA, has today bought 200,000 shares at NOK 10.00 per share. "
+              "Following the transaction, Kari Nilsen holds 300,000 shares."),
+    dict(messageId=2, publishedTime=d(6), issuerSign="ALFA", issuerName="Alfa Tech ASA", title="Meldepliktig handel",
+         body="Kari Nilsen, konsernsjef i Alfa Tech ASA, har i dag kjøpt 200 000 aksjer til kurs NOK 10,00 per aksje. "
+              "Etter transaksjonen eier Kari Nilsen 300 000 aksjer."),
+    dict(messageId=3, publishedTime=d(5), issuerSign="ALFA", issuerName="Alfa Tech ASA", title="Trade by primary insider",
+         body="Per Berg, Chair of the Board of Alfa Tech ASA, has bought 150,000 shares at NOK 10.20 per share. "
+              "After the transaction Per Berg owns 150,000 shares."),
+    dict(messageId=4, publishedTime=d(4), issuerSign="ALFA", issuerName="Alfa Tech ASA", title="Trade by primary insider",
+         body="Ola Dahl, CFO of Alfa Tech ASA, has bought 40,000 shares at NOK 10.10 per share. "
+              "Updated holding after the transaction is 60,000 shares."),
+    # Selskap B: styrehonorar i aksjer (program) – skal ikke gi signal
+    dict(messageId=5, publishedTime=d(3), issuerSign="BETA", issuerName="Beta Fisk ASA", title="Mandatory notification of trade",
+         body="In accordance with the AGM resolution, 20 % of the board remuneration is used to buy shares. "
+              "Anne Lie, board member, bought 290 shares at NOK 206.20 per share."),
+    # Selskap C: to innsidere selger
+    dict(messageId=6, publishedTime=d(2), issuerSign="GAMMA", issuerName="Gamma Energi ASA", title="Trade by primary insider",
+         body="Jon Sand, CEO of Gamma Energi ASA, has sold 500,000 shares at NOK 50.00 per share."),
+    dict(messageId=7, publishedTime=d(1), issuerSign="GAMMA", issuerName="Gamma Energi ASA", title="Trade by primary insider",
+         body="Liv Strand, CFO of Gamma Energi ASA, has sold 100,000 shares at NOK 49.00 per share."),
+    # Selskap D: lite kjøp fra ansattvalgt
+    dict(messageId=8, publishedTime=d(0), issuerSign="DELTA", issuerName="Delta Bank ASA", title="Trade by primary insider",
+         body="Siri Moe, employee-elected board member of Delta Bank ASA, has bought 300 shares at NOK 150.00 per share."),
+    # Melding uten gjenkjennbar handel (tabell)
+    dict(messageId=9, publishedTime=d(0), issuerSign="EPS", issuerName="Epsilon ASA", title="Trade by primary insiders",
+         body="Please see the attached table for details of the transactions."),
+]
+
+
+class FakeNewsweb:
+    def list_messages(self, start, end):
+        return [{k: v for k, v in m.items() if k != "body"} for m in MESSAGES
+                if start.isoformat() <= m["publishedTime"][:10] <= end.isoformat()]
+
+    def get_message(self, mid):
+        m = next(m for m in MESSAGES if m["messageId"] == mid)
+        return {"body": m["body"], "attachments": []}
+
+    def get_attachment(self, mid, aid):
+        return b""
+
+
+class FakeYahoo:
+    """ALFA: faller 30 % før kjøpene og stiger etterpå. Andre: flate."""
+
+    def history(self, symbol, start, end=None):
+        rows, day, price = [], start, 100.0
+        end = end or AS_OF + timedelta(days=200)
+        i = 0
+        while day <= end:
+            if day.weekday() < 5:
+                if symbol == "ALFA.OL":
+                    age = (AS_OF - day).days
+                    price = 14.5 if age > 100 else (10 + 4.5 * age / 100 if age >= 0 else 10 * (1 + 0.002 * -age))
+                    vol = 150_000
+                elif symbol == "OSEBX.OL":
+                    price = 1500 + i * 0.1
+                    vol = 0
+                else:
+                    price, vol = 100.0, 500_000
+                rows.append((day.isoformat(), price, vol))
+                i += 1
+            day += timedelta(days=1)
+        return rows
+
+
+@pytest.fixture()
+def env(tmp_path):
+    cfg = load_config()
+    cfg["database"] = str(tmp_path / "db.sqlite")
+    cfg["reports_dir"] = str(tmp_path / "reports")
+    store = Store(cfg["database"])
+    stats = update(store, cfg, AS_OF - timedelta(days=30), AS_OF, client=FakeNewsweb(), yahoo=FakeYahoo())
+    return cfg, store, stats
+
+
+def test_update_dedupes_twins_and_flags_program(env):
+    cfg, store, stats = env
+    trades = store.trades()
+    assert stats["unparsed"] == 1
+    alfa = [t for t in trades if t["issuer_sign"] == "ALFA"]
+    assert len(alfa) == 3                       # norsk tvilling er slått sammen med engelsk
+    assert {t["role"] for t in alfa} == {"CEO", "CHAIR", "CFO"}
+    beta = [t for t in trades if t["issuer_sign"] == "BETA"]
+    assert beta[0]["kind"] == "program"
+
+
+def test_report_ranking(env):
+    cfg, store, _ = env
+    r = write_report(store, cfg, "weekly", AS_OF)
+    top = r["top"]
+    assert top and top[0].issuer_sign == "ALFA"
+    assert top[0].tier == "Sterkt"
+    assert top[0].n_insiders == 3
+    assert any("kursfall" in x for x in top[0].reasons)
+    assert all(c.issuer_sign != "BETA" for c in top)          # program gir ikke signal
+    assert any(c.issuer_sign == "GAMMA" for c in r["sell_watch"])
+    assert r["filtered"]["program"] == 1
+    html = r["paths"]["html"].read_text()
+    assert "Alfa Tech ASA" in html and "Rangering nå" in html
+    assert r["paths"]["latest_md"].exists()
+
+
+def test_daily_report_only_covers_last_day(env):
+    cfg, store, _ = env
+    r = write_report(store, cfg, "daily", AS_OF)   # mandag -> tar med helgen (3 dager)
+    dates = {s.trade["trade_date"] for s in r["new_buys"]}
+    assert dates <= {(AS_OF - timedelta(days=i)).isoformat() for i in range(3)}
+
+
+def test_backtest_runs(env):
+    cfg, store, _ = env
+    bt = run_backtest(store, cfg, AS_OF - timedelta(days=3), AS_OF + timedelta(days=2), step_days=1)
+    tiers = {e.tier for e in bt["events"]}
+    assert "Sterkt" in tiers
+    alfa = next(e for e in bt["events"] if e.issuer_sign == "ALFA")
+    assert alfa.excess["1 mnd"] is not None and alfa.excess["1 mnd"] > 0

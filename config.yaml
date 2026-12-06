@@ -1,0 +1,67 @@
+# Innsideradar – konfigurasjon
+# Alle vekter og terskler kan justeres. Kjør `innsideradar backtest` etter endringer
+# for å se hvordan rangeringen ville truffet historisk.
+
+database: data/innsideradar.sqlite
+reports_dir: reports
+
+# Hvor langt tilbake rangeringen ser (dager). Forskningen tyder på at signalet
+# varer i 3–6 måneder etter kjøpet.
+ranking_window_days: 120
+half_life_days: 60            # eldre kjøp teller gradvis mindre
+
+# Vekter for én enkelt handel (summen normaliseres til 0–100)
+weights:
+  size: 20          # kjøpsbeløp i NOK (log-skala)
+  conviction: 25    # hvor mye innsideren øker beholdningen sin i prosent
+  role: 15          # CEO/CFO > styreleder > styremedlem > øvrig ledelse > ansattvalgt
+  liquidity: 10     # kjøpsbeløp sett mot aksjens normale daglige omsetning
+  contrarian: 15    # kjøp etter kursfall
+  small_cap: 10     # mindre selskaper har sterkere signal
+
+size_nok:
+  min: 100000       # under dette gir beløpet ingen poeng
+  max: 10000000     # over dette gir beløpet fullt hus
+  noise_below: 50000  # kjøp under dette halveres (ofte symbolske kjøp)
+
+# Multiplikator etter type handel
+kind_multiplier:
+  market: 1.0       # frivillig kjøp i markedet – det vi leter etter
+  placement: 0.5    # tegning i emisjon (egne penger, men ofte rabatt/forpliktelse)
+  program: 0.0      # aksjeprogram, LTI, opsjoner, styrehonorar i aksjer
+  other: 0.0        # gave, arv, lån, overføringer, derivater
+
+routine_penalty: 0.5   # innsider som kjøper samme måned hvert år = rutine
+
+# Selskapsnivå
+cluster_bonus: {2: 8, 3: 14, 4: 18}   # antall ulike innsidere som kjøper
+mixed_roles_bonus: 5                  # både ledelse og styre kjøper
+repeat_buyer_bonus: 4                 # samme innsider kjøper på flere dager
+sell_penalty:
+  net_seller: 15                      # innsidesalg > innsidekjøp i perioden
+  multiple_sellers: 10                # 2+ innsidere selger
+  ceo_cfo_sold: 5
+already_up_penalty: {threshold: 0.30, points: 5}  # kursen har allerede steget mye
+
+tiers:            # selskapsscore -> nivå
+  sterkt: 70
+  moderat: 55
+  svakt: 40
+
+min_avg_daily_value_warning: 300000   # advar om lav likviditet (vanskelig å handle)
+
+benchmark: OSEBX.OL                   # referanseindeks i Yahoo (Oslo Børs hovedindeks)
+symbol_overrides: {}                  # Newsweb-ticker -> Yahoo-symbol, f.eks. {"ABC": "ABC-B.OL"}
+
+# Valgfri tolking med Claude for meldinger regex-parseren ikke forstår.
+# Krever miljøvariabelen ANTHROPIC_API_KEY. mode: off | fallback | always
+llm:
+  mode: off
+  model: claude-haiku-5-5
+  read_attachments: true
+
+# Valgfri push-varsling til mobilen via ntfy.sh (gratis app).
+# Sett miljøvariabelen NTFY_TOPIC til et hemmelig, tilfeldig emnenavn.
+notify:
+  min_score: 70
+  max_items: 5

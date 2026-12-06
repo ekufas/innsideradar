@@ -1,0 +1,124 @@
+"""Kursdata fra Yahoo Finance sitt åpne chart-endepunkt.
+
+Brukes til: kursutvikling før innsidekjøpet (kjøp etter kursfall),
+gjennomsnittlig daglig omsetning (likviditet / selskapsstørrelse) og
+avkastning etter signalet (oppfølging og backtest).
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import date, datetime, timezone
+
+import requests
+
+log = logging.getLogger(__name__)
+
+CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+HEADERS = {"User-Agent": "Mozilla/5.0"}
+
+
+def yahoo_symbol(issuer_sign: str, overrides: dict[str, str] | None = None) -> str:
+    if overrides and issuer_sign in overrides:
+        return overrides[issuer_sign]
+    return f"{issuer_sign}.OL"
+
+
+class YahooPrices:
+    def __init__(self, session: requests.Session | None = None, timeout: float = 15):
+        self.session = session or requests.Session()
+        self.session.headers.update(HEADERS)
+        self.timeout = timeout
+
+    def history(self, symbol: str, start: date, end: date | None = None) -> list[tuple[str, float, float]]:
+        """[(ISO-dato, sluttkurs, volum)] – tom liste hvis symbolet ikke finnes."""
+        end = end or date.today()
+        p1 = int(datetime(start.year, start.month, start.day, tzinfo=timezone.utc).timestamp())
+        p2 = int(datetime(end.year, end.month, end.day, 23, 59, tzinfo=timezone.utc).timestamp())
+        try:
+            r = self.session.get(CHART_URL.format(symbol=symbol), timeout=self.timeout,
+                                 params={"period1": p1, "period2": p2, "interval": "1d",
+                                         "events": "div,splits"})
+            if r.status_code == 404:
+                return []
+            r.raise_for_status()
+            result = (r.json().get("chart", {}).get("result") or [None])[0]
+            if not result or not result.get("timestamp"):
+                return []
+            quote = result["indicators"]["quote"][0]
+            adj = (result["indicators"].get("adjclose") or [{}])[0].get("adjclose")
+            closes = adj or quote["close"]
+            rows = []
+            for ts, c, v in zip(result["timestamp"], closes, quote["volume"]):
+                if c is None:
+                    continue
+                d = datetime.fromtimestamp(ts, tz=timezone.utc).date().isoformat()
+                rows.append((d, float(c), float(v or 0)))
+            return rows
+        except Exception as exc:
+            log.warning("Kursdata feilet for %s: %s", symbol, exc)
+            return []
+
+
+# -- beregninger på lagrede kursserier ---------------------------------------
+
+def _index_on_or_before(rows: list[tuple[str, float, float]], d: str) -> int | None:
+    idx = None
+    for i, (rd, _, _) in enumerate(rows):
+        if rd <= d:
+            idx = i
+        else:
+            break
+    return idx
+
+
+def _index_on_or_after(rows, d: str) -> int | None:
+    for i, (rd, _, _) in enumerate(rows):
+        if rd >= d:
+            return i
+    return None
+
+
+def change_before(rows, d: str, trading_days: int = 60) -> float | None:
+    """Kursendring de siste N handelsdagene før datoen (f.eks. -0.22 = -22 %)."""
+    i = _index_on_or_before(rows, d)
+    if i is None or i - trading_days < 0:
+        return None
+    then, now = rows[i - trading_days][1], rows[i][1]
+    return now / then - 1 if then else None
+
+
+def avg_daily_value(rows, d: str, trading_days: int = 20) -> float | None:
+    """Gjennomsnittlig daglig omsetning i NOK før datoen."""
+    i = _index_on_or_before(rows, d)
+    if i is None:
+        return None
+    window = rows[max(0, i - trading_days + 1): i + 1]
+    vals = [c * v for _, c, v in window if v]
+    return sum(vals) / len(vals) if vals else None
+
+
+def forward_return(rows, d: str, trading_days: int) -> float | None:
+    """Avkastning fra første sluttkurs ETTER publiseringsdagen og N handelsdager frem.
+
+    Vi går inn dagen etter meldingen, siden meldinger ofte kommer etter børsslutt.
+    """
+    i = _index_on_or_after(rows, d)
+    if i is None:
+        return None
+    if rows[i][0] == d:
+        i += 1
+    j = i + trading_days
+    if i >= len(rows) or j >= len(rows):
+        return None
+    return rows[j][1] / rows[i][1] - 1
+
+
+def return_between(rows, d_from: str, d_to: str) -> float | None:
+    i = _index_on_or_after(rows, d_from)
+    if i is not None and rows[i][0] == d_from:
+        i += 1
+    j = _index_on_or_before(rows, d_to)
+    if i is None or j is None or j <= i or i >= len(rows):
+        return None
+    return rows[j][1] / rows[i][1] - 1

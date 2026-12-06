@@ -1,0 +1,86 @@
+name: Innsideradar
+
+on:
+  schedule:
+    - cron: "15 17 * * *"   # hver dag 17:15 UTC (18:15 norsk vintertid / 19:15 sommertid)
+  workflow_dispatch:         # "Run workflow"-knappen i GitHub-appen / på github.com
+    inputs:
+      action:
+        description: "Hva skal kjøres?"
+        default: run
+        type: choice
+        options: [run, backfill, backtest, doctor]
+      period:
+        description: "Rapport (auto = dag/uke/måned/år etter dato)"
+        default: auto
+        type: choice
+        options: [auto, daily, weekly, monthly, yearly]
+      from_date:
+        description: "Startdato for backfill (ÅÅÅÅ-MM-DD)"
+        default: "2023-01-01"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: innsideradar
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    environment:
+      name: github-pages
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      REPORT_URL: ${{ vars.REPORT_URL }}
+      ACTION: ${{ inputs.action || 'run' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Sjekk datakilder
+        if: env.ACTION == 'doctor'
+        run: python -m innsideradar doctor
+
+      - name: Hent historikk
+        if: env.ACTION == 'backfill'
+        run: |
+          python -m innsideradar backfill --from "${{ inputs.from_date }}"
+          python -m innsideradar report --period weekly
+          python -m innsideradar backtest || true
+
+      - name: Backtest
+        if: env.ACTION == 'backtest'
+        run: python -m innsideradar backtest
+
+      - name: Oppdater og lag rapporter
+        if: env.ACTION == 'run'
+        run: python -m innsideradar run --period "${{ inputs.period || 'auto' }}"
+
+      - name: Lagre database og rapporter i repoet
+        if: env.ACTION != 'doctor'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data reports
+          git diff --cached --quiet || git commit -m "Innsideradar ${ACTION} $(date -u +%F) [skip ci]"
+          git push
+
+      - uses: actions/upload-pages-artifact@v3
+        if: vars.PUBLISH_PAGES == 'true' && env.ACTION != 'doctor'
+        with:
+          path: reports
+
+      - uses: actions/deploy-pages@v4
+        if: vars.PUBLISH_PAGES == 'true' && env.ACTION != 'doctor'
