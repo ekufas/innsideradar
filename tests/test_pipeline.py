@@ -167,6 +167,7 @@ def _t(i, d, insider, role="BOARD", action="buy", value=500_000):
 def test_cluster_window_counts_only_close_buys():
     from innsideradar.scoring import rank_companies
     cfg = load_config()
+    cfg["cluster_window_days"] = 30
     spread_out = [_t(1, "2026-08-01", "A"), _t(2, "2026-09-15", "B"), _t(3, "2026-10-30", "C")]
     close = [_t(1, "2026-10-01", "A"), _t(2, "2026-10-10", "B"), _t(3, "2026-10-20", "C")]
     as_of = date(2026, 11, 1)
