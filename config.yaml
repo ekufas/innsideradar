@@ -64,9 +64,9 @@ model:
   net_sell_penalty: 10        # trekk ved netto innsidesalg
   rebalance_months: [3, 6, 9, 12]   # handler kun ved slutten av disse månedene
   max_positions: 8
-  min_position: 10000         # minstebeløp per kjøp (kurtasje 29 kr = 0,29 %)
+  min_position: 15000         # minstebeløp per kjøp (kurtasje 29 kr ≈ 0,2 %). Testet 10–20k: 15k ga færre handler og litt bedre resultat
   buffer: 2                   # behold en aksje så lenge den er blant de 2 × N beste
-  monthly_saving: 7500        # brukt i den historiske testen
+  monthly_saving: 10000       # brukt i den historiske testen (din plan: 10 000 kr/mnd)
   min_avg_daily_value: 2000000
   brokerage_pct: 0.0015       # Nordnet Mini
   brokerage_min: 29
