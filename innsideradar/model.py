@@ -458,6 +458,7 @@ tr.zone-buy td:first-child{box-shadow:inset 3px 0 var(--buy)}tr.zone-keep td:fir
 .tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .tip i{display:inline-block;width:10px;height:2px;margin-right:6px;vertical-align:middle}
 .pos{color:var(--buy)}.neg{color:var(--sell)}
+.chg-sel{font:inherit;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--accent);background:transparent;border:1px solid var(--line);border-radius:6px;padding:2px 4px;cursor:pointer}
 .note{font-size:13px;color:var(--text-secondary);border-left:3px solid var(--line);padding:4px 12px;margin-top:22px}.note li{margin:3px 0}
 details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14px}
 .seg{display:flex;background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
@@ -565,14 +566,16 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 
 <h2>Listen akkurat nå</h2>
 <div class="scroll"><table>
-<tr><th>#</th><th>Selskap</th><th class="n">12 mnd</th><th class="n">Innside</th><th class="n">Score</th></tr>
+<tr><th>#</th><th>Selskap</th><th class="n"><select id="chg-sel" class="chg-sel" aria-label="Kursendring for periode">
+ <option value="m">Modell</option><option value="d1">I dag</option><option value="w1">1 uke</option><option value="m1">1 mnd</option><option value="m3">3 mnd</option><option value="m6">6 mnd</option><option value="m12">12 mnd</option></select></th><th class="n">Innside</th><th class="n">Score</th></tr>
 <tr class="zone-label"><td colspan="5">Kjøpssone – de {{ od.n }} beste</td></tr>
 {% for c in top %}{% if loop.index == od.n + 1 %}<tr class="zone-label"><td colspan="5">Beholdsone – aksjer du eier, beholdes til og med #{{ keep_n }}</td></tr>{% endif %}
 {% if loop.index == keep_n + 1 %}<tr class="zone-label"><td colspan="5">Utenfor – selges hvis du eier dem</td></tr>{% endif %}
 <tr class="{{ 'zone-buy' if loop.index <= od.n else ('zone-keep' if loop.index <= keep_n else '') }}"><td>{{ loop.index }}</td>
 <td>{{ c.name }} <span class="tk">{{ c.ticker }}</span>{% if c.net_selling %}<br><span class="tk neg">netto innsidesalg</span>{% endif %}{% if c.ticker in holdings %}<br><span class="tk">du eier</span>{% endif %}</td>
-<td class="n">{{ pct(c.momentum) }}</td><td class="n">{{ "%.0f"|format(c.insider) if c.insider else "–" }}</td><td class="n"><b>{{ "%.0f"|format(c.score) }}</b></td></tr>{% endfor %}
+{% set r = rets.get(c.ticker, {}) %}<td class="n chg"{% for k, v in r.items() %} data-{{ k }}="{{ pct(v) }}"{% endfor %} data-m="{{ pct(c.momentum) }}">{{ pct(c.momentum) }}</td><td class="n">{{ "%.0f"|format(c.insider) if c.insider else "–" }}</td><td class="n"><b>{{ "%.0f"|format(c.score) }}</b></td></tr>{% endfor %}
 </table></div>
+<p style="font-size:12px;color:var(--text-secondary);margin:6px 0 0" id="chg-note">«Modell» er kursendringen modellen rangerer på: siste 12 måneder, men uten den siste måneden (det gir mer stabile signaler).</p>
 
 <h2>Historisk test</h2>
 <div class="seg" id="seg">{% for p in periods %}<button data-k="{{ p.key }}" class="{{ 'on' if p.key == default_period }}">{{ p.label }}</button>{% endfor %}</div>
@@ -665,6 +668,18 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
  document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => select(b.dataset.k)));
  select(P.default);
  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
+})();
+</script>
+<script>
+(function(){
+ const sel = document.getElementById('chg-sel'); if (!sel) return;
+ const note = document.getElementById('chg-note');
+ const apply = () => { const k = sel.value;
+  document.querySelectorAll('td.chg').forEach(td => { const v = td.dataset[k] || '–'; td.textContent = v; td.classList.toggle('neg', v.startsWith('-') || v.startsWith('−')); });
+  note.style.display = k === 'm' ? '' : 'none';
+  try { localStorage.setItem('ir_chg', k); } catch(e){} };
+ try { const k = localStorage.getItem('ir_chg'); if (k && sel.querySelector('option[value="' + k + '"]')) sel.value = k; } catch(e){}
+ sel.addEventListener('change', apply); apply();
 })();
 </script>
 {% if repo %}<script>
@@ -840,6 +855,22 @@ def _mdd(series: list[float]) -> float:
     return mdd
 
 
+RETURN_OFFSETS = {"d1": 1, "w1": 5, "m1": 21, "m3": 63, "m6": 126, "m12": 252}
+
+
+def period_returns(U: "Universe", sym: str, d: str) -> dict:
+    """Kursendring for visning: i dag, 1 uke ... 12 mnd (handelsdager tilbake)."""
+    out = {}
+    i = bisect.bisect_right(U.bdays, d) - 1
+    p1 = U.last_price(sym, d)
+    for k, n in RETURN_OFFSETS.items():
+        if p1 and i - n >= 0:
+            p0 = U.last_price(sym, U.bdays[i - n])
+            if p0:
+                out[k] = p1 / p0 - 1
+    return out
+
+
 def _now_label() -> str:
     from datetime import datetime
     from zoneinfo import ZoneInfo
@@ -995,11 +1026,13 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
     data = {"periods": {p["key"]: p for p in periods}, "default": default_period,
             "parking": U.parking_name.capitalize(), "saving": m["monthly_saving"]}
     keep_n = int(od["n"] * m["buffer"])
+    top_list = cands[:max(20, keep_n + 4)]
     html = env.from_string(PAGE).render(
         as_of=as_of, next_reb=pdates["signal"], trade_day=pdates["trade"], prep_day=pdates["prep"],
         trade_now=pdates["trade_now"], days_left=(pdates["trade"] - today).days,
         od=od, example=example, holdings=holdings, cand=cand, names=names, edit_url=edit_url,
-        need_from_fund=need_from_fund, keep_n=keep_n, top=cands[:max(20, keep_n + 4)],
+        need_from_fund=need_from_fund, keep_n=keep_n, top=top_list,
+        rets={c.ticker: period_returns(U, c.symbol, as_of) for c in top_list},
         min_pos=m["min_position"], saving=m["monthly_saving"], window=cfg["ranking_window_days"],
         periods=periods, default_period=default_period, data_from=data_from,
         m=m, months=", ".join(MONTH_NAMES[i - 1] for i in m["rebalance_months"]),
