@@ -1,0 +1,1384 @@
+{
+ "as_of": "2026-12-26",
+ "signals": [
+  {
+   "ticker": "DFENS",
+   "company": "Fjord Defence Group ASA",
+   "score": 80.8,
+   "tier": "Sterkt",
+   "insiders": 3,
+   "buy_value": 3560859.45,
+   "sell_value": 0,
+   "reasons": [
+    "Peter Bjørn Bertelsen (konsernsjef/CEO) kjøpte for 1,5 MNOK",
+    "ny posisjon",
+    "kjøpt etter kursfall (−19 % siste 3 mnd)",
+    "3 ulike innsidere har kjøpt",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.1577181504452636
+  },
+  {
+   "ticker": "BORR",
+   "company": "Borr Drilling Limited",
+   "score": 74.0,
+   "tier": "Sterkt",
+   "insiders": 2,
+   "buy_value": 941067990.0,
+   "sell_value": 0,
+   "reasons": [
+    "Tor Olav Trøim (leder) kjøpte for 328,5 MNOK",
+    "kjøpet tilsvarer 1666 % av normal dagsomsetning",
+    "kjøpt etter kursfall (−14 % siste 3 mnd)",
+    "2 ulike innsidere har kjøpt",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.16248514455652252
+  },
+  {
+   "ticker": "EISP",
+   "company": "Eiendomsspar AS",
+   "score": 73.0,
+   "tier": "Sterkt",
+   "insiders": 3,
+   "buy_value": 23765795.259999998,
+   "sell_value": 2750000.0,
+   "reasons": [
+    "innsider (styremedlem) kjøpte for 10,4 MNOK",
+    "3 ulike innsidere har kjøpt"
+   ],
+   "warnings": [
+    "mangler kursdata"
+   ],
+   "return_since_first_buy": null
+  },
+  {
+   "ticker": "NAVA",
+   "company": "Navamedic ASA",
+   "score": 72.3,
+   "tier": "Sterkt",
+   "insiders": 4,
+   "buy_value": 631341.71,
+   "sell_value": 0,
+   "reasons": [
+    "Morten Jurs (styreleder) kjøpte for 299 kNOK",
+    "økte beholdningen med 91 %",
+    "kjøpt etter kursfall (−35 % siste 3 mnd)",
+    "4 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [
+    "lav likviditet (≈190 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.22627733364630553
+  },
+  {
+   "ticker": "LYTIX",
+   "company": "Lytix Biopharma ASA",
+   "score": 71.8,
+   "tier": "Sterkt",
+   "insiders": 2,
+   "buy_value": 9292606.8,
+   "sell_value": 0,
+   "reasons": [
+    "Brynjar Forbergskog (styremedlem) kjøpte for 9,2 MNOK",
+    "kjøpet tilsvarer 771 % av normal dagsomsetning",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.021428608732160237
+  },
+  {
+   "ticker": "GSF",
+   "company": "Grieg Seafood ASA",
+   "score": 68.7,
+   "tier": "Moderat",
+   "insiders": 3,
+   "buy_value": 853943.82,
+   "sell_value": 0,
+   "reasons": [
+    "Magnus Johannesen (finansdirektør/CFO) kjøpte for 250 kNOK",
+    "økte beholdningen med 45 %",
+    "kjøpt etter kursfall (−22 % siste 3 mnd)",
+    "3 ulike innsidere har kjøpt",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.20256021343921038
+  },
+  {
+   "ticker": "ORK",
+   "company": "Orkla ASA",
+   "score": 65.1,
+   "tier": "Moderat",
+   "insiders": 6,
+   "buy_value": 13099237.2,
+   "sell_value": 0,
+   "reasons": [
+    "Christer Kjos (styreleder) kjøpte for 9,2 MNOK",
+    "6 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.16317990296144202
+  },
+  {
+   "ticker": "APR",
+   "company": "Appear ASA",
+   "score": 63.1,
+   "tier": "Moderat",
+   "insiders": 2,
+   "buy_value": 2666583.0,
+   "sell_value": 0,
+   "reasons": [
+    "Torbjørn Blom-Hagen (finansdirektør/CFO) kjøpte for 299 kNOK",
+    "ny posisjon",
+    "2 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.12432428308435384
+  },
+  {
+   "ticker": "STRO",
+   "company": "StrongPoint ASA",
+   "score": 59.4,
+   "tier": "Moderat",
+   "insiders": 2,
+   "buy_value": 145371.580619812,
+   "sell_value": 0,
+   "reasons": [
+    "Alex Eveleigh (leder) kjøpte for 97 kNOK",
+    "ny posisjon",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.0259179012079942
+  },
+  {
+   "ticker": "HUNT",
+   "company": "Hunter Group ASA",
+   "score": 58.6,
+   "tier": "Moderat",
+   "insiders": 4,
+   "buy_value": 81057937.14999999,
+   "sell_value": 0,
+   "reasons": [
+    "Morten Evindssøn Astrup (styreleder) kjøpte for 43,1 MNOK",
+    "kjøpet tilsvarer 55 % av normal dagsomsetning",
+    "4 ulike innsidere har kjøpt"
+   ],
+   "warnings": [
+    "kursen har allerede steget 51 % siden første kjøp"
+   ],
+   "return_since_first_buy": 0.5110023699621982
+  },
+  {
+   "ticker": "MULTI",
+   "company": "Multiconsult ASA",
+   "score": 57.8,
+   "tier": "Moderat",
+   "insiders": 2,
+   "buy_value": 810438.86,
+   "sell_value": 0,
+   "reasons": [
+    "Tove Raanes (leder) kjøpte for 306 kNOK",
+    "økte beholdningen med 126 %",
+    "2 ulike innsidere har kjøpt",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.03211006766246216
+  },
+  {
+   "ticker": "GOD",
+   "company": "Goodtech ASA",
+   "score": 57.4,
+   "tier": "Moderat",
+   "insiders": 6,
+   "buy_value": 815030.0,
+   "sell_value": 0,
+   "reasons": [
+    "Rachid Bendriss (styremedlem) kjøpte for 138 kNOK",
+    "økte beholdningen med 39 %",
+    "6 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.25174820837610135
+  },
+  {
+   "ticker": "BOHUS",
+   "company": "Bohus ASA",
+   "score": 56.1,
+   "tier": "Moderat",
+   "insiders": 2,
+   "buy_value": 1746902.13,
+   "sell_value": 0,
+   "reasons": [
+    "Krister Pedersen (finansdirektør/CFO) kjøpte for 1,2 MNOK",
+    "2 ulike innsidere har kjøpt",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.18317504150618547
+  },
+  {
+   "ticker": "VAR",
+   "company": "Vår Energi ASA",
+   "score": 56.1,
+   "tier": "Moderat",
+   "insiders": 6,
+   "buy_value": 735370.74,
+   "sell_value": 0,
+   "reasons": [
+    "innsider (ansattvalgt) kjøpte for 257 kNOK",
+    "økte beholdningen med 139 %",
+    "kjøpt etter kursfall (−11 % siste 3 mnd)",
+    "6 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.09525416468106118
+  },
+  {
+   "ticker": "MEDI",
+   "company": "Medistim ASA",
+   "score": 55.4,
+   "tier": "Moderat",
+   "insiders": 2,
+   "buy_value": 40980000.0,
+   "sell_value": 0,
+   "reasons": [
+    "Øyvin A. Brøymer (styreleder) kjøpte for 34,6 MNOK",
+    "kjøpet tilsvarer 408 % av normal dagsomsetning",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.10410094637223977
+  },
+  {
+   "ticker": "SCATC",
+   "company": "Scatec ASA",
+   "score": 55.4,
+   "tier": "Moderat",
+   "insiders": 3,
+   "buy_value": 2719300.0,
+   "sell_value": 0,
+   "reasons": [
+    "Hans Jakob Hegge (finansdirektør/CFO) kjøpte for 594 kNOK",
+    "økte beholdningen med 52 %",
+    "3 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.10998811138916209
+  },
+  {
+   "ticker": "PEXIP",
+   "company": "Pexip Holding ASA",
+   "score": 54.7,
+   "tier": "Svakt",
+   "insiders": 3,
+   "buy_value": 1538585.0,
+   "sell_value": 301171.2,
+   "reasons": [
+    "Erik Axelsson (styremedlem) kjøpte for 990 kNOK",
+    "kjøpt etter kursfall (−14 % siste 3 mnd)",
+    "3 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.10280369547898793
+  },
+  {
+   "ticker": "ELK",
+   "company": "Elkem ASA",
+   "score": 53.9,
+   "tier": "Svakt",
+   "insiders": 2,
+   "buy_value": 1047000.0,
+   "sell_value": 0,
+   "reasons": [
+    "Dag Teigland (konsernsjef/CEO) kjøpte for 944 kNOK",
+    "økte beholdningen med 64 %",
+    "2 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.12031045615056701
+  },
+  {
+   "ticker": "DOFG",
+   "company": "DOF Group ASA",
+   "score": 53.8,
+   "tier": "Svakt",
+   "insiders": 1,
+   "buy_value": 540983453.39,
+   "sell_value": 3300000.0,
+   "reasons": [
+    "Erik Bergöö (styremedlem) kjøpte for 121,6 MNOK",
+    "kjøpet tilsvarer 134 % av normal dagsomsetning",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.20438932602672777
+  },
+  {
+   "ticker": "HDLY",
+   "company": "Huddly AS",
+   "score": 53.1,
+   "tier": "Svakt",
+   "insiders": 3,
+   "buy_value": 1181790.93,
+   "sell_value": 0,
+   "reasons": [
+    "Kristian Kolberg (styremedlem) kjøpte for 1,0 MNOK",
+    "kjøpt etter kursfall (−37 % siste 3 mnd)",
+    "3 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [
+    "lav likviditet (≈165 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.5302325403967569
+  },
+  {
+   "ticker": "KMAR",
+   "company": "Kongsberg Maritime ASA",
+   "score": 47.5,
+   "tier": "Svakt",
+   "insiders": 3,
+   "buy_value": 536120.0,
+   "sell_value": 0,
+   "reasons": [
+    "Kristin Helene Holth (styremedlem) kjøpte for 171 kNOK",
+    "økte beholdningen med 75 %",
+    "3 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.12534629308961898
+  },
+  {
+   "ticker": "PUBLI",
+   "company": "PPI Public Property Invest AB (publ)",
+   "score": 47.0,
+   "tier": "Svakt",
+   "insiders": 2,
+   "buy_value": 2252350.0,
+   "sell_value": 0,
+   "reasons": [
+    "Martin Mæland (styremedlem) kjøpte for 2,2 MNOK",
+    "kjøpt etter kursfall (−11 % siste 3 mnd)",
+    "2 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.14545452233516798
+  },
+  {
+   "ticker": "REACH",
+   "company": "Reach Subsea ASA",
+   "score": 47.0,
+   "tier": "Svakt",
+   "insiders": 2,
+   "buy_value": 556207.0,
+   "sell_value": 0,
+   "reasons": [
+    "Martha Kold Monclair (styremedlem) kjøpte for 513 kNOK",
+    "kjøpt etter kursfall (−29 % siste 3 mnd)",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.23271882869460891
+  },
+  {
+   "ticker": "HERMA",
+   "company": "Hermana Holding ASA",
+   "score": 47.0,
+   "tier": "Svakt",
+   "insiders": 1,
+   "buy_value": 125437.5,
+   "sell_value": 0,
+   "reasons": [
+    "Morten Strømgren (konsernsjef/CEO) kjøpte for 125 kNOK",
+    "kjøpet tilsvarer 92 % av normal dagsomsetning"
+   ],
+   "warnings": [
+    "lav likviditet (≈215 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": 0.06229513199602965
+  },
+  {
+   "ticker": "LUMI",
+   "company": "Lumi Education Group AS",
+   "score": 46.4,
+   "tier": "Svakt",
+   "insiders": 1,
+   "buy_value": 37169000.0,
+   "sell_value": 0,
+   "reasons": [
+    "Ashkan Senobari (styremedlem) kjøpte for 37,2 MNOK",
+    "kjøpet tilsvarer 1434 % av normal dagsomsetning"
+   ],
+   "warnings": [
+    "lav likviditet (≈83 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.08474575905898962
+  },
+  {
+   "ticker": "TOM",
+   "company": "Tomra Systems ASA",
+   "score": 46.2,
+   "tier": "Svakt",
+   "insiders": 2,
+   "buy_value": 434811.22,
+   "sell_value": 0,
+   "reasons": [
+    "Tove Andersen (konsernsjef/CEO) kjøpte for 244 kNOK",
+    "kjøpt etter kursfall (−10 % siste 3 mnd)",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.02179180490326238
+  },
+  {
+   "ticker": "PROT",
+   "company": "Protector Forsikring ASA",
+   "score": 42.4,
+   "tier": "Svakt",
+   "insiders": 3,
+   "buy_value": 254084057.68,
+   "sell_value": 12603447.42,
+   "reasons": [
+    "Arve Ree (styremedlem) kjøpte for 23,6 MNOK",
+    "kjøpet tilsvarer 50 % av normal dagsomsetning",
+    "ser ut som rutinekjøp (samme måned tidligere år)",
+    "3 ulike innsidere har kjøpt",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.12437169403974302
+  },
+  {
+   "ticker": "INSTA",
+   "company": "Instabank ASA",
+   "score": 41.6,
+   "tier": "Svakt",
+   "insiders": 1,
+   "buy_value": 1000000.0,
+   "sell_value": 187780.0,
+   "reasons": [
+    "Thomas Berntsen (styreleder) kjøpte for 1,0 MNOK",
+    "kjøpt etter kursfall (−13 % siste 3 mnd)"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.056337971413949806
+  },
+  {
+   "ticker": "INDCT",
+   "company": "Induct AS",
+   "score": 40.3,
+   "tier": "Svakt",
+   "insiders": 1,
+   "buy_value": 253683.719014287,
+   "sell_value": 0,
+   "reasons": [
+    "Jan Ragnar Herud (styremedlem) kjøpte for 100 kNOK",
+    "kjøpet tilsvarer 139 % av normal dagsomsetning",
+    "kjøpt etter kursfall (−47 % siste 3 mnd)",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [
+    "lav likviditet (≈81 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.24290222911028791
+  },
+  {
+   "ticker": "MGN",
+   "company": "Magnora ASA",
+   "score": 39.7,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 624040.0,
+   "sell_value": 0,
+   "reasons": [
+    "Stock Exchange (styremedlem) kjøpte for 256 kNOK",
+    "både ledelse og styre kjøper",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.03636360168457031
+  },
+  {
+   "ticker": "CAMBI",
+   "company": "Cambi ASA",
+   "score": 39.3,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 987000.0,
+   "sell_value": 0,
+   "reasons": [
+    "Vibecke Hverven (styremedlem) kjøpte for 987 kNOK",
+    "økte beholdningen med 105 %",
+    "kjøpet tilsvarer 105 % av normal dagsomsetning"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.053533189703584894
+  },
+  {
+   "ticker": "B2I",
+   "company": "B2 Impact ASA",
+   "score": 37.3,
+   "tier": "—",
+   "insiders": 4,
+   "buy_value": 1801791.9,
+   "sell_value": 0,
+   "reasons": [
+    "Ellen Hanetho (styremedlem) kjøpte for 256 kNOK",
+    "økte beholdningen med 33 %",
+    "4 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.004184116446269481
+  },
+  {
+   "ticker": "MDATA",
+   "company": "Magnora Data Center ASA",
+   "score": 36.6,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 2150887.62,
+   "sell_value": 0,
+   "reasons": [
+    "Lars Schedin (styremedlem) kjøpte for 241 kNOK",
+    "kjøpt etter kursfall (−12 % siste 3 mnd)",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.21987960005138918
+  },
+  {
+   "ticker": "XPLRA",
+   "company": "Xplora Technologies AS",
+   "score": 35.7,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 443916.0,
+   "sell_value": 17031960.0,
+   "reasons": [
+    "Knut Stålen (finansdirektør/CFO) kjøpte for 190 kNOK",
+    "økte beholdningen med 32 %",
+    "kjøpt etter kursfall (−30 % siste 3 mnd)",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [
+    "innsidere har solgt mer enn de har kjøpt (17,0 MNOK)"
+   ],
+   "return_since_first_buy": 0.150627633428017
+  },
+  {
+   "ticker": "ATEA",
+   "company": "Atea ASA",
+   "score": 35.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 691560.0,
+   "sell_value": 0,
+   "reasons": [
+    "Charlotte Dohm (styremedlem) kjøpte for 692 kNOK",
+    "ny posisjon"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.13788968572658322
+  },
+  {
+   "ticker": "AUTO",
+   "company": "AutoStore Holdings Ltd.",
+   "score": 35.2,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 1065863.9198226929,
+   "sell_value": 0,
+   "reasons": [
+    "Nedre Vats (styremedlem) kjøpte for 354 kNOK",
+    "kjøpt etter kursfall (−14 % siste 3 mnd)",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.2522968050224601
+  },
+  {
+   "ticker": "NOD",
+   "company": "Nordic Semiconductor ASA",
+   "score": 34.6,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 963140.0,
+   "sell_value": 0,
+   "reasons": [
+    "Dieter May (finansdirektør/CFO) kjøpte for 307 kNOK",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.15688620927091135
+  },
+  {
+   "ticker": "MING",
+   "company": "SpareBank 1 SMN",
+   "score": 34.2,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 213850.0,
+   "sell_value": 0,
+   "reasons": [
+    "Kristian Sætre (styremedlem) kjøpte for 214 kNOK",
+    "økte beholdningen med 33 %"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.004327018606409272
+  },
+  {
+   "ticker": "BONHR",
+   "company": "Bonheur ASA",
+   "score": 33.8,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 1955448.0,
+   "sell_value": 0,
+   "reasons": [
+    "Gaute Kristian Gjelsten (styreleder) kjøpte for 2,0 MNOK",
+    "ny posisjon"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.11641221374045796
+  },
+  {
+   "ticker": "HSHP",
+   "company": "Himalaya Shipping Ltd",
+   "score": 33.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 1004632.0,
+   "sell_value": 0,
+   "reasons": [
+    "Lars-Christian Svensen (konsernsjef/CEO) kjøpte for 1,0 MNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.09999997992264587
+  },
+  {
+   "ticker": "SKUE",
+   "company": "Skue Sparebank",
+   "score": 33.5,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 236609.88999999998,
+   "sell_value": 0,
+   "reasons": [
+    "innsider (styremedlem) kjøpte for 134 kNOK",
+    "økte beholdningen med 36 %",
+    "2 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [
+    "lav likviditet (≈165 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": 0.059954542900737984
+  },
+  {
+   "ticker": "ZAP",
+   "company": "Zaptec ASA",
+   "score": 30.2,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 5743250.0,
+   "sell_value": 0,
+   "reasons": [
+    "Ingelin Drøpping (styreleder) kjøpte for 246 kNOK",
+    "ny posisjon",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [
+    "kursen har allerede steget 56 % siden første kjøp"
+   ],
+   "return_since_first_buy": 0.5598377832848009
+  },
+  {
+   "ticker": "RING",
+   "company": "SpareBank 1 Ringerike Hadeland",
+   "score": 29.8,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 968000.0,
+   "sell_value": 28340967.1,
+   "reasons": [
+    "Liv Ragnhild Heier (styremedlem) kjøpte for 968 kNOK",
+    "ny posisjon"
+   ],
+   "warnings": [
+    "innsidere har solgt mer enn de har kjøpt (28,3 MNOK)"
+   ],
+   "return_since_first_buy": 0.021603590661539496
+  },
+  {
+   "ticker": "ZAL",
+   "company": "Zalaris ASA",
+   "score": 29.0,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 377800.0,
+   "sell_value": 325000.0,
+   "reasons": [
+    "EU Marke (styreleder) kjøpte for 114 kNOK",
+    "2 ulike innsidere har kjøpt",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [
+    "lav likviditet (≈139 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.019607843137254943
+  },
+  {
+   "ticker": "ELO",
+   "company": "Elopak ASA",
+   "score": 28.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 984926.25,
+   "sell_value": 0,
+   "reasons": [
+    "Håkon Volldal (konsernsjef/CEO) kjøpte for 985 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.06877579380862531
+  },
+  {
+   "ticker": "ENDUR",
+   "company": "Endúr ASA",
+   "score": 27.4,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 49885380.0,
+   "sell_value": 0,
+   "reasons": [
+    "Børge Klungerbo (styremedlem) kjøpte for 49,2 MNOK",
+    "kjøpet tilsvarer 227 % av normal dagsomsetning",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [
+    "kursen har allerede steget 65 % siden første kjøp"
+   ],
+   "return_since_first_buy": 0.6510720898228115
+  },
+  {
+   "ticker": "TRMED",
+   "company": "Thor Medical ASA",
+   "score": 26.3,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 100300.0,
+   "sell_value": 0,
+   "reasons": [
+    "Ole Kristian Sørlie (innsider) kjøpte for 100 kNOK",
+    "kjøpt etter kursfall (−39 % siste 3 mnd)"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.13833332061767578
+  },
+  {
+   "ticker": "TEL",
+   "company": "Telenor ASA",
+   "score": 25.9,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 1099094.9,
+   "sell_value": 0,
+   "reasons": [
+    "Ottar Ertzeid (styremedlem) kjøpte for 965 kNOK",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.11232973280729408
+  },
+  {
+   "ticker": "OKEA",
+   "company": "OKEA ASA",
+   "score": 25.8,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 960960.0,
+   "sell_value": 0,
+   "reasons": [
+    "Nikolai Sigurd Lyngø (leder) kjøpte for 961 kNOK",
+    "ny posisjon"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.11130864307623001
+  },
+  {
+   "ticker": "NOFIN",
+   "company": "Nordic Financials ASA",
+   "score": 24.9,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 368317.74,
+   "sell_value": 0,
+   "reasons": [
+    "Svend Egil Larsen (leder) kjøpte for 112 kNOK",
+    "kjøpet tilsvarer 63 % av normal dagsomsetning",
+    "kjøpt etter kursfall (−19 % siste 3 mnd)",
+    "ser ut som rutinekjøp (samme måned tidligere år)",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [
+    "lav likviditet (≈215 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.16197176536286684
+  },
+  {
+   "ticker": "VEI",
+   "company": "Veidekke ASA",
+   "score": 24.7,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 457138.0,
+   "sell_value": 0,
+   "reasons": [
+    "Hanne Rønneberg (styremedlem) kjøpte for 457 kNOK",
+    "økte beholdningen med 70 %",
+    "ser ut som rutinekjøp (samme måned tidligere år)"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.00612244897959191
+  },
+  {
+   "ticker": "SALM",
+   "company": "SalMar ASA",
+   "score": 24.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 1809800.0,
+   "sell_value": 0,
+   "reasons": [
+    "Martin Bech Holte (styremedlem) kjøpte for 1,1 MNOK",
+    "økte beholdningen med 167 %",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.027898866608544015
+  },
+  {
+   "ticker": "KOMPL",
+   "company": "Komplett ASA",
+   "score": 23.9,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 148223.9974975586,
+   "sell_value": 0,
+   "reasons": [
+    "Ingrid Haugen Fougner (leder) kjøpte for 101 kNOK",
+    "økte beholdningen med 109 %",
+    "tegning i emisjon",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [
+    "lav likviditet (≈286 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": 0.10264898832364744
+  },
+  {
+   "ticker": "NSKOG",
+   "company": "Norske Skog ASA",
+   "score": 23.6,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 185750.0,
+   "sell_value": 0,
+   "reasons": [
+    "Richard Herman Heiberg (styremedlem) kjøpte for 186 kNOK",
+    "økte beholdningen med 50 %"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.16735249235778538
+  },
+  {
+   "ticker": "EAM",
+   "company": "EAM Solar AS",
+   "score": 22.3,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 210529.31,
+   "sell_value": 0,
+   "reasons": [
+    "Kurt Oddvar Austrått (styremedlem) kjøpte for 211 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.01557630865846571
+  },
+  {
+   "ticker": "NORBT",
+   "company": "NORBIT ASA",
+   "score": 22.0,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 692667.8,
+   "sell_value": 0,
+   "reasons": [
+    "Bente Avnung Landsnes (styremedlem) kjøpte for 199 kNOK",
+    "2 ulike innsidere har kjøpt",
+    "både ledelse og styre kjøper"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.20091370817733178
+  },
+  {
+   "ticker": "HBC",
+   "company": "Hofseth BioCare ASA",
+   "score": 21.6,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 2825000.0,
+   "sell_value": 0,
+   "reasons": [
+    "Christoph Baldegger (styremedlem) kjøpte for 2,8 MNOK",
+    "økte beholdningen med 40 %",
+    "kjøpet tilsvarer 1742 % av normal dagsomsetning"
+   ],
+   "warnings": [
+    "lav likviditet (≈153 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.3383458895966056
+  },
+  {
+   "ticker": "ARCH",
+   "company": "Archer Limited",
+   "score": 19.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 642690.0,
+   "sell_value": 0,
+   "reasons": [
+    "Dag Skindlo (konsernsjef/CEO) kjøpte for 643 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.22227374374756936
+  },
+  {
+   "ticker": "ACR",
+   "company": "Axactor ASA",
+   "score": 17.8,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 182474.99227523804,
+   "sell_value": 0,
+   "reasons": [
+    "Arnt André Dullum (leder) kjøpte for 182 kNOK",
+    "kjøpt etter kursfall (−16 % siste 3 mnd)"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.12004953913216099
+  },
+  {
+   "ticker": "HGSB",
+   "company": "Haugesund Sparebank",
+   "score": 17.6,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 49328.8,
+   "sell_value": 0,
+   "reasons": [
+    "Anne Bodil Tønnesen (innsider) kjøpte for 49 kNOK",
+    "økte beholdningen med 71 %"
+   ],
+   "warnings": [
+    "lav likviditet (≈42 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.007468308074564889
+  },
+  {
+   "ticker": "HSPG",
+   "company": "Høland og Setskog Sparebank",
+   "score": 17.3,
+   "tier": "—",
+   "insiders": 2,
+   "buy_value": 32876.0,
+   "sell_value": 0,
+   "reasons": [
+    "Åsmund Ingar Krogstad (styreleder) kjøpte for 10 kNOK",
+    "økte beholdningen med 39 %",
+    "kjøpt etter kursfall (−11 % siste 3 mnd)",
+    "2 ulike innsidere har kjøpt"
+   ],
+   "warnings": [
+    "lav likviditet (≈30 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.109375
+  },
+  {
+   "ticker": "NORTH",
+   "company": "North Energy ASA",
+   "score": 17.0,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 656593.6,
+   "sell_value": 0,
+   "reasons": [
+    "DISCLOSURE REGULATION (styreleder) kjøpte for 657 kNOK",
+    "kjøpet tilsvarer 217 % av normal dagsomsetning"
+   ],
+   "warnings": [
+    "lav likviditet (≈117 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.13076920255401325
+  },
+  {
+   "ticker": "BWE",
+   "company": "BW Energy Limited",
+   "score": 16.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 578500.0,
+   "sell_value": 0,
+   "reasons": [
+    "Hilde Drønen (styremedlem) kjøpte for 578 kNOK",
+    "ny posisjon"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.09844560643736411
+  },
+  {
+   "ticker": "GJF",
+   "company": "Gjensidige Forsikring ASA",
+   "score": 15.8,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 250229.99420166016,
+   "sell_value": 0,
+   "reasons": [
+    "Siri Langangen (leder) kjøpte for 250 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.13210443434249552
+  },
+  {
+   "ticker": "VEND",
+   "company": "Vend Marketplaces ASA",
+   "score": 15.2,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 109500.0,
+   "sell_value": 0,
+   "reasons": [
+    "Henning Spjelkavik (styremedlem) kjøpte for 110 kNOK",
+    "kjøpt etter kursfall (−11 % siste 3 mnd)"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.0730593607305936
+  },
+  {
+   "ticker": "EQVA",
+   "company": "Eqva ASA",
+   "score": 15.2,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 100100.0,
+   "sell_value": 0,
+   "reasons": [
+    "Ingrid Marie Due-Gundersen (styreleder) kjøpte for 100 kNOK",
+    "økte beholdningen med 58 %"
+   ],
+   "warnings": [
+    "lav likviditet (≈238 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.32692308280124727
+  },
+  {
+   "ticker": "KIT",
+   "company": "Kitron ASA",
+   "score": 14.9,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 251497.39,
+   "sell_value": 0,
+   "reasons": [
+    "Maalfrid Brath (styremedlem) kjøpte for 251 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.14543277100169738
+  },
+  {
+   "ticker": "LOKO",
+   "company": "Lokotech Group AS",
+   "score": 14.7,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 650000.0,
+   "sell_value": 0,
+   "reasons": [
+    "Yngve Johansen (styreleder) kjøpte for 650 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.3881674118107159
+  },
+  {
+   "ticker": "AJAXR",
+   "company": "Ajax Resources PLC",
+   "score": 14.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 143000.0,
+   "sell_value": 0,
+   "reasons": [
+    "Michael Hutchinson (leder) kjøpte for 143 kNOK"
+   ],
+   "warnings": [
+    "lav likviditet (≈10 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.44954127938686617
+  },
+  {
+   "ticker": "MORG",
+   "company": "Sparebanken Møre",
+   "score": 13.6,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 162030.0,
+   "sell_value": 0,
+   "reasons": [
+    "Erik Røkke (innsider) kjøpte for 149 kNOK",
+    "gjentatte kjøp fra samme innsider"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.02690426108146715
+  },
+  {
+   "ticker": "LINK",
+   "company": "Link Mobility Group Holding ASA",
+   "score": 12.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 535920.0134277344,
+   "sell_value": 0,
+   "reasons": [
+    "Per Kristian Hove (innsider) kjøpte for 536 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.047815327142128994
+  },
+  {
+   "ticker": "NORAM",
+   "company": "NorAm Drilling AS",
+   "score": 12.4,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 185400.0,
+   "sell_value": 0,
+   "reasons": [
+    "innsider (innsider) kjøpte for 185 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.011581508011346386
+  },
+  {
+   "ticker": "TECH",
+   "company": "Techstep ASA",
+   "score": 12.1,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 365949.61,
+   "sell_value": 0,
+   "reasons": [
+    "Jens Rugseth (styremedlem) kjøpte for 316 kNOK",
+    "tegning i emisjon"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.05468744906829559
+  },
+  {
+   "ticker": "SKAND",
+   "company": "Skandia GreenPower AS",
+   "score": 12.0,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 104917472.0,
+   "sell_value": 0,
+   "reasons": [
+    "Skandia Greenpower (styremedlem) kjøpte for 104,9 MNOK",
+    "kjøpet tilsvarer 109819 % av normal dagsomsetning"
+   ],
+   "warnings": [
+    "kursen har allerede steget 56 % siden første kjøp",
+    "lav likviditet (≈114 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": 0.5590527716015732
+  },
+  {
+   "ticker": "HEX",
+   "company": "Hexagon Composites ASA",
+   "score": 11.6,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 126000.00381469727,
+   "sell_value": 0,
+   "reasons": [
+    "Sam Gabbita (styremedlem) kjøpte for 126 kNOK",
+    "ny posisjon"
+   ],
+   "warnings": [],
+   "return_since_first_buy": -0.002343729103450043
+  },
+  {
+   "ticker": "AURG",
+   "company": "Aurskog Sparebank",
+   "score": 10.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 109220.0,
+   "sell_value": 0,
+   "reasons": [
+    "Vidar Gravdal (innsider) kjøpte for 109 kNOK"
+   ],
+   "warnings": [
+    "lav likviditet (≈265 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": 0.04330708661417315
+  },
+  {
+   "ticker": "NOSN",
+   "company": "NOS Nova AS",
+   "score": 8.4,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 9577.83,
+   "sell_value": 0,
+   "reasons": [
+    "Brita Holstad (konsernsjef/CEO) kjøpte for 10 kNOK"
+   ],
+   "warnings": [
+    "lav likviditet (≈24 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.13617018988468044
+  },
+  {
+   "ticker": "ACED",
+   "company": "Ace Digital AS",
+   "score": 7.8,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 23618.520938515663,
+   "sell_value": 0,
+   "reasons": [
+    "Anita Cecilie Eggen (konsernsjef/CEO) kjøpte for 24 kNOK",
+    "kjøpt etter kursfall (−25 % siste 3 mnd)"
+   ],
+   "warnings": [
+    "lav likviditet (≈19 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.03743314996671543
+  },
+  {
+   "ticker": "STB",
+   "company": "Storebrand ASA",
+   "score": 7.5,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 190800.0,
+   "sell_value": 0,
+   "reasons": [
+    "Johannes Narum (styremedlem) kjøpte for 191 kNOK",
+    "ser ut som rutinekjøp (samme måned tidligere år)"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.08455112960429556
+  },
+  {
+   "ticker": "DVD",
+   "company": "3030 DVD AS",
+   "score": 7.3,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 2474400.8779525757,
+   "sell_value": 714999.9737739563,
+   "reasons": [
+    "Gunnar Hvammen (styremedlem) kjøpte for 2,5 MNOK",
+    "kjøpet tilsvarer 662 % av normal dagsomsetning"
+   ],
+   "warnings": [
+    "CEO/CFO har solgt etter oppgang",
+    "kursen har allerede steget 56 % siden første kjøp"
+   ],
+   "return_since_first_buy": 0.55522408133471
+  },
+  {
+   "ticker": "NCOD",
+   "company": "Norcod AS",
+   "score": 6.4,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 132100.0,
+   "sell_value": 0,
+   "reasons": [
+    "Boe Spurré (styremedlem) kjøpte for 132 kNOK"
+   ],
+   "warnings": [
+    "kursen har allerede steget 49 % siden første kjøp",
+    "lav likviditet (≈287 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": 0.48698886867067803
+  },
+  {
+   "ticker": "ARR",
+   "company": "Arribatec Group ASA",
+   "score": 6.2,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 96786.0,
+   "sell_value": 0,
+   "reasons": [
+    "Erik Sundet (leder) kjøpte for 97 kNOK",
+    "økte beholdningen med 47 %",
+    "ser ut som rutinekjøp (samme måned tidligere år)"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.0633803071116823
+  },
+  {
+   "ticker": "KOG",
+   "company": "Kongsberg Gruppen ASA",
+   "score": 4.6,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 208799.0,
+   "sell_value": 10230.0,
+   "reasons": [
+    "Thor Bærhaugen (ansattvalgt) kjøpte for 199 kNOK"
+   ],
+   "warnings": [],
+   "return_since_first_buy": 0.13827997159926686
+  },
+  {
+   "ticker": "MPCES",
+   "company": "MPC Energy Solutions N.V.",
+   "score": 0.8,
+   "tier": "—",
+   "insiders": 1,
+   "buy_value": 75499.99952316284,
+   "sell_value": 161290.00306129456,
+   "reasons": [
+    "Stefan Meichsner (finansdirektør/CFO) kjøpte for 75 kNOK",
+    "kjøpt etter kursfall (−19 % siste 3 mnd)",
+    "ser ut som rutinekjøp (samme måned tidligere år)"
+   ],
+   "warnings": [
+    "innsidere har solgt mer enn de har kjøpt (161 kNOK)",
+    "lav likviditet (≈191 kNOK omsatt per dag)"
+   ],
+   "return_since_first_buy": -0.03205125266043052
+  }
+ ]
+}
