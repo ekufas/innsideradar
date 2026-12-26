@@ -16,6 +16,7 @@ Regler (se config.yaml -> model):
 from __future__ import annotations
 
 import bisect
+from collections import Counter
 import calendar
 import json
 import math
@@ -88,6 +89,7 @@ class Universe:
             rows = store.prices(sym)
             if len(rows) > 260:
                 self.px[sym] = {d: (c, v) for d, c, v in rows}
+        self._drop_index_only_days()
         self.instruments = store.instruments()
         self.markets = store.issuer_markets()
         upd = next(iter(self.instruments.values()), {}).get("updated") if self.instruments else None
@@ -125,6 +127,23 @@ class Universe:
                     scale = park[first] / self.bench[first]
                     self.park = {d: park.get(d) or self.bench[d] * scale for d in self.bdays}
                     self.parking_name = "globalt indeksfond"
+
+    def _drop_index_only_days(self) -> None:
+        """Fjern dager der indeksen har kurs, men (nesten) ingen aksjer har det.
+
+        Yahoo legger av og til inn en indekskurs på dager børsen er stengt (f.eks. julaften 2026).
+        Uten dette blir en slik dag «siste handelsdag», og hele kandidatlisten blir tom.
+        """
+        if len(self.px) < 20:
+            return
+        n = Counter(d for p in self.px.values() for d in p)
+        ok: list[str] = []
+        for d in self.bdays:
+            ref = sorted(n[x] for x in ok[-20:])
+            if not ref or n[d] >= 0.5 * ref[len(ref) // 2]:
+                ok.append(d)
+        self.bench = {d: self.bench[d] for d in ok}
+        self.bdays = ok
 
     def ask_ok(self, sym: str, d: str) -> bool:
         """Kan aksjen ligge på aksjesparekonto (EØS-selskap, og Growth først fra angitt dato)?"""

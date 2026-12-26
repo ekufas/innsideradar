@@ -246,3 +246,16 @@ def test_ask_filter_rules(tmp_path):
     assert not U.ask_ok("GRO.OL", "2026-12-30") and U.ask_ok("GRO.OL", "2027-01-04")
     assert not U.ask_ok("OLD.OL", "2023-05-01") and U.ask_ok("OLD2.OL", "2023-05-01")   # avnotert, historikk
     assert not U.ask_ok("OLD2.OL", "2026-12-04")                                         # avnotert = ikke kjøpbar nå
+
+
+def test_index_only_day_is_not_a_trading_day():
+    """Julaften 2026: Yahoo hadde indekskurs, men ingen aksjekurser – listen ble tom."""
+    from innsideradar.model import Universe
+
+    U = Universe.__new__(Universe)
+    days = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"]
+    U.bdays, U.bench = list(days), {d: 100.0 for d in days}
+    U.px = {f"S{i}.OL": {d: (10.0, 1.0) for d in days[:3]} for i in range(30)}
+    U.px["OBX.OL"] = {d: (10.0, 0.0) for d in days}
+    U._drop_index_only_days()
+    assert U.bdays == days[:3] and "2026-12-24" not in U.bench
