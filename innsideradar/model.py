@@ -496,6 +496,12 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 .pf input,.dlg input{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text-primary);width:140px;text-align:right}
 .pf .row{display:flex;gap:8px;align-items:center;padding:4px 0}.pf .row input.tk-in{width:90px;text-align:left;text-transform:uppercase}
 .pf input,.dlg input{box-sizing:border-box}.pf .row input.n-in{flex:1;width:auto;min-width:0}.pf .rm{border:0;background:none;color:var(--sell);font-size:18px;cursor:pointer}
+.ov-top{display:flex;justify-content:space-between;align-items:flex-start}.ov-k{font-size:13px;color:var(--text-secondary)}
+.ov-total{font-size:28px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.ov-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.ov-row:first-child{margin-top:8px}
+.ov-row b{font-variant-numeric:tabular-nums;white-space:nowrap}.ov-row small{display:block;font-size:12px;color:var(--text-secondary)}
+.ov-note{font-size:13px;color:var(--text-secondary);border-top:1px solid var(--line);padding-top:8px}.ov-note.warn{color:var(--text-primary);font-weight:600;margin-top:8px}
+#pf-panel{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btn2{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
 .btn2.sec{background:var(--bg);color:var(--text-primary);border:1px solid var(--line)}
 .dlg-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
@@ -519,6 +525,37 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
   <li><b>Hver måned</b><span>Spar {{ kr(saving) }} i indeksfondet. Ingen andre handler.</span></li>
  </ul>
 </section>
+
+{% if repo %}
+<h2>Min portefølje</h2>
+<div class="pf" id="pf">
+ <div class="ov-top"><div><div class="ov-k">Totalt</div><div class="ov-total" id="ov-total">{{ kr(pf_total) }}</div></div><button class="mini" id="ov-edit" aria-expanded="false">Endre</button></div>
+ <div id="ov-rows"></div>
+ <div class="ov-note" id="ov-note"></div>
+ <div class="ov-note warn" id="ov-stale" style="display:none">Endret etter siste kjøring. Trykk «Kjør modellen nå» for å oppdatere ordrene.</div>
+ <div id="pf-panel" style="display:none">
+ <div id="pf-conn" class="conn" style="display:none">
+  <b>Koble til GitHub (én gang)</b> – da kan du registrere handler og oppdatere porteføljen her, og starte modellen.
+  <ol>
+   <li>Åpne <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a>.</li>
+   <li>Navn: <i>innsideradar</i>, utløp: 1 år, Repository access: <i>Only select repositories</i> → <i>{{ repo }}</i>.</li>
+   <li>Permissions → Repository: <i>Contents: Read and write</i> og <i>Actions: Read and write</i>. Trykk <i>Generate token</i>.</li>
+   <li>Kopier tokenet og lim det inn her. Det lagres bare i denne nettleseren.</li>
+  </ol>
+  <label>Token <input id="tok" type="password" placeholder="github_pat_..." style="width:62%;text-align:left"></label>
+  <div class="btnrow"><button class="btn2" id="tok-save">Koble til</button></div>
+ </div>
+ <div id="pf-edit">
+  <label>Indeksfond (kr) <input id="pf-fund" inputmode="numeric"></label>
+  <label>Kontanter (kr) <input id="pf-cash" inputmode="numeric"></label>
+  <div style="font-size:13px;color:var(--text-secondary);margin-top:6px">Aksjer (ticker og antall)</div>
+  <div id="pf-rows"></div>
+  <div class="btnrow"><button class="btn2 sec" id="pf-add">+ Legg til aksje</button><button class="btn2" id="pf-save">Lagre portefølje</button></div>
+  <div style="font-size:12px;color:var(--text-secondary);margin-top:8px" id="pf-meta"></div>
+ </div>
+</div>
+</div>
+{% endif %}
 
 {% if example %}
 <div class="banner">Du har ikke lagt inn porteføljen din ennå. Ordrene under er et <b>eksempel med {{ kr(od.total) }}</b>.
@@ -551,28 +588,6 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 <p style="font-size:13px;color:var(--text-secondary);margin-top:10px">Portefølje {{ kr(od.total) }} → {{ od.n }} aksje{{ 'r' if od.n != 1 }} à ca. {{ kr(od.target) }}. Igjen i indeksfondet etter handel: {{ kr(od.left_in_fund) }}. {% if not example %}<a href="{{ edit_url }}">Oppdater portefølje</a>{% endif %}</p>
 
 {% if repo %}
-<h2>Min portefølje</h2>
-<div class="pf" id="pf">
- <div id="pf-conn" class="conn" style="display:none">
-  <b>Koble til GitHub (én gang)</b> – da kan du registrere handler og oppdatere porteføljen her, og starte modellen.
-  <ol>
-   <li>Åpne <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a>.</li>
-   <li>Navn: <i>innsideradar</i>, utløp: 1 år, Repository access: <i>Only select repositories</i> → <i>{{ repo }}</i>.</li>
-   <li>Permissions → Repository: <i>Contents: Read and write</i> og <i>Actions: Read and write</i>. Trykk <i>Generate token</i>.</li>
-   <li>Kopier tokenet og lim det inn her. Det lagres bare i denne nettleseren.</li>
-  </ol>
-  <label>Token <input id="tok" type="password" placeholder="github_pat_..." style="width:62%;text-align:left"></label>
-  <div class="btnrow"><button class="btn2" id="tok-save">Koble til</button></div>
- </div>
- <div id="pf-edit">
-  <label>Indeksfond (kr) <input id="pf-fund" inputmode="numeric"></label>
-  <label>Kontanter (kr) <input id="pf-cash" inputmode="numeric"></label>
-  <div style="font-size:13px;color:var(--text-secondary);margin-top:6px">Aksjer (ticker og antall)</div>
-  <div id="pf-rows"></div>
-  <div class="btnrow"><button class="btn2 sec" id="pf-add">+ Legg til aksje</button><button class="btn2" id="pf-save">Lagre portefølje</button></div>
-  <div style="font-size:12px;color:var(--text-secondary);margin-top:8px" id="pf-meta"></div>
- </div>
-</div>
 <div class="dlg-bg" id="dlg-bg"><div class="dlg">
  <h3 id="dlg-title"></h3><p id="dlg-text"></p>
  <label id="dlg-tk-row">Ticker <input id="dlg-tk" style="text-transform:uppercase"></label>
@@ -703,7 +718,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 </script>
 {% if repo %}<script>
 (function(){
- const REPO = {{ repo_json }}, WF = 'innsideradar.yml', EMBED = {{ pf_json }};
+ const REPO = {{ repo_json }}, WF = 'innsideradar.yml', EMBED = {{ pf_json }}, QUOTES = {{ quotes_json }}, MINPOS = {{ min_pos }}, MAXPOS = {{ m.max_positions }};
  const $ = id => document.getElementById(id);
  const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
  let token = store.get('ir_token'), sha = null, PF = null;
@@ -766,8 +781,28 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
   const rows = $('pf-rows'); rows.innerHTML = '';
   Object.entries(PF.holdings).forEach(([t, n]) => addRow(t, n));
   if (!Object.keys(PF.holdings).length) rows.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);padding:4px 0" id="pf-none">Ingen aksjer ennå.</div>';
+  renderOverview();
   $('pf-meta').textContent = token ? 'Koblet til GitHub · lagres i portfolio.yaml' : 'Ikke koblet til GitHub';
  }
+ function renderOverview(){
+  const box = $('ov-rows'); box.innerHTML = ''; let total = PF.index_fund_value + PF.cash;
+  const row = (name, sub, val) => { const d = document.createElement('div'); d.className = 'ov-row';
+   const l = document.createElement('span'), b = document.createElement('b'); l.textContent = name;
+   if (sub) { const sm = document.createElement('small'); sm.textContent = sub; l.appendChild(sm); }
+   b.textContent = val; d.append(l, b); box.appendChild(d); };
+  row('Indeksfond', '', kr(PF.index_fund_value)); row('Kontanter', '', kr(PF.cash));
+  const hs = Object.entries(PF.holdings);
+  hs.forEach(([t, n]) => { const q = QUOTES[t], v = q && q[1] ? q[1] * n : null; if (v) total += v;
+   row(q ? q[0] : t, Math.round(n) + ' aksjer' + (v ? ' à ' + q[1].toLocaleString('nb-NO', {maximumFractionDigits: 2}) + ' kr' : ''), v ? kr(v) : 'mangler kurs'); });
+  if (!hs.length) row('Aksjer', '', 'Ingen ennå');
+  $('ov-total').textContent = kr(total);
+  const slots = Math.min(MAXPOS, Math.floor(total / MINPOS));
+  $('ov-note').textContent = slots < 1 ? 'Mangler ' + kr(MINPOS - total) + ' før modellen foreslår første aksjekjøp (minst ' + kr(MINPOS) + ').' : 'Stor nok til ' + slots + (slots === 1 ? ' aksje' : ' ulike aksjer') + ' i alt (minst ' + kr(MINPOS) + ' i hver).';
+  const key = p => JSON.stringify([Math.round(p.index_fund_value), Math.round(p.cash), Object.entries(p.holdings).map(([t, n]) => [String(t).toUpperCase(), +n]).sort()]);
+  $('ov-stale').style.display = key(PF) === key(EMBED) ? 'none' : '';
+ }
+ function panel(open){ $('pf-panel').style.display = open ? '' : 'none'; $('ov-edit').textContent = open ? 'Lukk' : 'Endre'; $('ov-edit').setAttribute('aria-expanded', open); }
+ $('ov-edit').onclick = () => panel($('pf-panel').style.display === 'none');
  function addRow(t = '', n = ''){
   const none = $('pf-none'); if (none) none.remove();
   const d = document.createElement('div'); d.className = 'row';
@@ -782,8 +817,8 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
  $('pf-add').onclick = () => addRow();
  $('pf-save').onclick = () => { readForm(); savePF('Portefølje oppdatert fra nettsiden', false); };
  // ---------- tilkobling
- function showConn(){ $('pf-conn').style.display = 'block'; }
- if (!token) showConn();
+ function showConn(){ $('pf-conn').style.display = 'block'; panel(true); $('pf').scrollIntoView({behavior: 'smooth'}); }
+ if (!token) $('pf-conn').style.display = 'block';
  $('tok-save').onclick = async () => {
   token = $('tok').value.trim(); if (!token) return;
   try { await api(''); store.set('ir_token', token); $('pf-conn').style.display = 'none'; toast('Koblet til ✓'); loadPF(); }
@@ -1059,6 +1094,9 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
         data_json=Markup(json.dumps(data)), repo=repo, repo_json=Markup(json.dumps(repo)),
         pf_json=Markup(json.dumps({"index_fund_value": (pf or {}).get("index_fund_value", 0),
                                     "cash": (pf or {}).get("cash", 0), "holdings": (pf or {}).get("holdings", {})})),
+        quotes_json=Markup(json.dumps({t: [names.get(t, t), p] for t, p in prices.items() if p}).replace("<", "\\u003c")),
+        pf_total=(pf or {}).get("index_fund_value", 0) + (pf or {}).get("cash", 0)
+        + sum(n * (prices.get(t) or 0) for t, n in (pf or {}).get("holdings", {}).items()),
         generated_label=_now_label())
     out_dir = Path(cfg["reports_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
