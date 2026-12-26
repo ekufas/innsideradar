@@ -42,6 +42,7 @@ DEFAULTS = {
     "min_position": 10_000,
     "buffer": 2,
     "monthly_saving": 7_500,
+    "deposit_day": 29,            # dag i måneden sparebeløpet overføres (lønningsdag)
     "brokerage_pct": 0.0015,
     "brokerage_min": 29,
     "spread_pct": 0.003,
@@ -316,8 +317,9 @@ def orders(cands: list[Candidate], holdings: dict[str, float], fund_value: float
         if amount < m["min_position"]:
             break
         price = prices.get(c.ticker)
+        fee = max(m["brokerage_min"], amount * m["brokerage_pct"])  # kurtasjen må også få plass i beløpet
         buys.append({"ticker": c.ticker, "name": c.name, "amount": amount,
-                     "shares": math.floor(amount / price) if price else None, "price": price})
+                     "shares": math.floor((amount - fee) / price) if price else None, "price": price})
         available -= amount
     return {"n": n, "total": total, "target": target, "sells": sells, "keep": kept, "buys": buys,
             "left_in_fund": available}
@@ -426,6 +428,8 @@ def load_portfolio(path: Path) -> dict | None:
     data["holdings"] = {str(k).upper(): float(v) for k, v in (data["holdings"] or {}).items()}
     data["index_fund_value"] = float(data.get("index_fund_value") or 0)
     data["cash"] = float(data.get("cash") or 0)
+    t = data.get("deposits_through")
+    data["deposits_through"] = str(t)[:10] if t else None
     return data
 
 
@@ -520,9 +524,10 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
  <div class="cd">{% if trade_now %}Gjennomfør ordrene under i dag.{% elif days_left == 1 %}I morgen{% else %}Om {{ days_left }} dager{% endif %}</div>
  <div class="status">{% if trade_now %}Endelige ordre{% elif days_left <= 7 %}Snart – ordrene kan fortsatt endre seg litt{% else %}Foreløpige ordre – listen oppdateres daglig{% endif %}</div>
  <ul class="steps">
-  <li><b>{{ fmt_short(prep_day) }}</b><span>Selg ca. {{ kr(need_from_fund) if need_from_fund > 0 else '0 kr' }} i indeksfondet, så pengene er klare.{% if repo %}<br><button class="act" data-kind="fund" data-amount="{{ need_from_fund|round|int }}">Registrer fondssalg</button>{% endif %}</span></li>
+  {% if need_from_fund > 0 %}<li><b>{{ 'Snarest' if prep_late else fmt_short(prep_day) }}</b><span>Selg ca. {{ kr(need_from_fund) }} i indeksfondet. Pengene kan bruke 1–5 virkedager.{% if repo %}<br><button class="act" data-kind="fund" data-amount="{{ need_from_fund|round|int }}">Registrer fondssalg</button>{% endif %}</span></li>{% endif %}
+  {% if planned %}{% set dp = planned[0] %}<li><b>{{ fmt_short(dp.date) }}</b><span>Overfør {{ kr(dp.amount) }} til Nordnet. {% if dp.to == 'cash' %}La pengene stå som kontanter til handledagen.{% else %}Kjøp indeksfond for dem.{% endif %}{% if repo %}<br><button class="act" data-kind="deposit" data-to="{{ dp.to }}" data-date="{{ dp.date.isoformat() }}" data-amount="{{ dp.amount|round|int }}">Registrer innskudd</button>{% endif %}</span></li>{% endif %}
   <li><b>{{ fmt_short(trade_day) }}</b><span>{% if od.sells %}Selg {{ od.sells|length }}, kjøp{% else %}Kjøp{% endif %} {{ od.buys|length }} aksje{{ 'r' if od.buys|length != 1 }} (limitordre). Oppdater porteføljen etterpå.</span></li>
-  <li><b>Hver måned</b><span>Spar {{ kr(saving) }} i indeksfondet. Ingen andre handler.</span></li>
+  <li><b>Hver måned</b><span>Overfør {{ kr(saving) }} den {{ m.deposit_day }}. Kjøp indeksfond for dem, unntatt i {{ months }}: da venter pengene til handledagen.</span></li>
  </ul>
 </section>
 
@@ -550,6 +555,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
   <label>Kontanter (kr) <input id="pf-cash" inputmode="numeric"></label>
   <div style="font-size:13px;color:var(--text-secondary);margin-top:6px">Aksjer (ticker og antall)</div>
   <div id="pf-rows"></div>
+  <label id="dep-row" style="display:none"><span id="dep-lab"></span><input type="checkbox" id="dep-inc" checked style="width:22px;height:22px"></label>
   <div class="btnrow"><button class="btn2 sec" id="pf-add">+ Legg til aksje</button><button class="btn2" id="pf-save">Lagre portefølje</button></div>
   <div style="font-size:12px;color:var(--text-secondary);margin-top:8px" id="pf-meta"></div>
  </div>
@@ -585,7 +591,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 {% for t in od.keep %}{% set c = cand.get(t) %}<div class="order"><div class="top"><div><span class="nm">{{ names.get(t, t) }}</span> <span class="tk">{{ t }}</span></div><div class="tk">#{{ c.rank if c else '–' }}</div></div></div>{% endfor %}
 {% endif %}
 
-<p style="font-size:13px;color:var(--text-secondary);margin-top:10px">Portefølje {{ kr(od.total) }} → {{ od.n }} aksje{{ 'r' if od.n != 1 }} à ca. {{ kr(od.target) }}. Igjen i indeksfondet etter handel: {{ kr(od.left_in_fund) }}. {% if not example %}<a href="{{ edit_url }}">Oppdater portefølje</a>{% endif %}</p>
+<p style="font-size:13px;color:var(--text-secondary);margin-top:10px">{{ 'Ventet portefølje på handledagen' if planned else 'Portefølje' }} {{ kr(od.total) }} → {{ od.n }} aksje{{ 'r' if od.n != 1 }} à ca. {{ kr(od.target) }}. Igjen i indeksfondet etter handel: {{ kr(od.left_in_fund) }}. {% if not example %}<a href="{{ edit_url }}">Oppdater portefølje</a>{% endif %}</p>
 
 {% if repo %}
 <div class="dlg-bg" id="dlg-bg"><div class="dlg">
@@ -718,7 +724,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
 </script>
 {% if repo %}<script>
 (function(){
- const REPO = {{ repo_json }}, WF = 'innsideradar.yml', EMBED = {{ pf_json }}, QUOTES = {{ quotes_json }}, MINPOS = {{ min_pos }}, MAXPOS = {{ m.max_positions }};
+ const REPO = {{ repo_json }}, WF = 'innsideradar.yml', EMBED = {{ pf_json }}, QUOTES = {{ quotes_json }}, MINPOS = {{ min_pos }}, MAXPOS = {{ m.max_positions }}, DEP = {{ dep_json }};
  const $ = id => document.getElementById(id);
  const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
  let token = store.get('ir_token'), sha = null, PF = null;
@@ -744,7 +750,8 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
     inH = key === 'holdings';
     if (key === 'holdings' && val.trim().startsWith('{')) {
      val.replace(/[{}]/g, '').split(',').forEach(p => { const [a, b] = p.split(':'); if (a && a.trim()) pf.holdings[a.trim().toUpperCase()] = num(b); });
-    } else if (key !== 'holdings') pf[key] = num(val);
+    } else if (key === 'deposits_through') pf[key] = /^\d{4}-\d\d-\d\d/.test(val) ? val.slice(0, 10) : null;
+    else if (key !== 'holdings') pf[key] = num(val);
    } else if (inH) pf.holdings[key.toUpperCase()] = num(val);
   });
   return pf;
@@ -753,7 +760,8 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
   const h = Object.entries(pf.holdings).filter(([t, n]) => t && n > 0);
   return '# Din portefølje – oppdateres fra nettsiden eller her.\n' +
    '# index_fund_value: verdien av indeksfondet (parkeringsplassen), cash: ledige penger, holdings: ticker: antall aksjer\n\n' +
-   'index_fund_value: ' + Math.round(pf.index_fund_value) + '\n' + 'cash: ' + Math.round(pf.cash) + '\n\n' +
+   'index_fund_value: ' + Math.round(pf.index_fund_value) + '\n' + 'cash: ' + Math.round(pf.cash) + '\n' +
+   (pf.deposits_through ? '# deposits_through: innskudd til og med denne datoen er med i tallene over\ndeposits_through: ' + pf.deposits_through + '\n' : '') + '\n' +
    (h.length ? 'holdings:\n' + h.map(([t, n]) => '  ' + t + ': ' + Math.round(n)).join('\n') + '\n' : 'holdings: {}\n');
  }
  const b64d = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
@@ -784,6 +792,18 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
   renderOverview();
   $('pf-meta').textContent = token ? 'Koblet til GitHub · lagres i portfolio.yaml' : 'Ikke koblet til GitHub';
  }
+ const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+ const short = s => +s.slice(8) + '.' + +s.slice(5, 7) + '.';
+ function planned(pf){
+  const out = [], from = pf.deposits_through || iso(new Date()); let y = +from.slice(0, 4), m = +from.slice(5, 7);
+  for (let i = 0; i < 24; i++) {
+   const d = iso(new Date(y, m - 1, Math.min(DEP.day, new Date(y, m, 0).getDate())));
+   if (d >= DEP.trade) break;
+   if (d > from) out.push(d);
+   if (++m > 12) { m = 1; y++; }
+  }
+  return out;
+ }
  function renderOverview(){
   const box = $('ov-rows'); box.innerHTML = ''; let total = PF.index_fund_value + PF.cash;
   const row = (name, sub, val) => { const d = document.createElement('div'); d.className = 'ov-row';
@@ -796,9 +816,14 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
    row(q ? q[0] : t, Math.round(n) + ' aksjer' + (v ? ' à ' + q[1].toLocaleString('nb-NO', {maximumFractionDigits: 2}) + ' kr' : ''), v ? kr(v) : 'mangler kurs'); });
   if (!hs.length) row('Aksjer', '', 'Ingen ennå');
   $('ov-total').textContent = kr(total);
+  const plan = planned(PF); plan.forEach(d => row('Fast innskudd ' + short(d), d <= iso(new Date()) ? 'ikke registrert ennå' : 'planlagt', '+ ' + kr(DEP.amount)));
+  total += plan.length * DEP.amount;
+  if (plan.length) row('Ventet på handledagen ' + short(DEP.trade), '', kr(total));
+  const due = plan.filter(d => d <= iso(new Date())).pop(); $('dep-row').style.display = due ? 'flex' : 'none';
+  if (due) { $('dep-inc').dataset.date = due; $('dep-lab').textContent = 'Innskuddet ' + short(due) + ' er med i tallene'; }
   const slots = Math.min(MAXPOS, Math.floor(total / MINPOS));
   $('ov-note').textContent = slots < 1 ? 'Mangler ' + kr(MINPOS - total) + ' før modellen foreslår første aksjekjøp (minst ' + kr(MINPOS) + ').' : 'Stor nok til ' + slots + (slots === 1 ? ' aksje' : ' ulike aksjer') + ' i alt (minst ' + kr(MINPOS) + ' i hver).';
-  const key = p => JSON.stringify([Math.round(p.index_fund_value), Math.round(p.cash), Object.entries(p.holdings).map(([t, n]) => [String(t).toUpperCase(), +n]).sort()]);
+  const key = p => JSON.stringify([p.deposits_through || null, Math.round(p.index_fund_value), Math.round(p.cash), Object.entries(p.holdings).map(([t, n]) => [String(t).toUpperCase(), +n]).sort()]);
   $('ov-stale').style.display = key(PF) === key(EMBED) ? 'none' : '';
  }
  function panel(open){ $('pf-panel').style.display = open ? '' : 'none'; $('ov-edit').textContent = open ? 'Lukk' : 'Endre'; $('ov-edit').setAttribute('aria-expanded', open); }
@@ -815,7 +840,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
   document.querySelectorAll('#pf-rows .row').forEach(r => { const t = r.querySelector('.tk-in').value.trim().toUpperCase(), n = num(r.querySelector('.n-in').value); if (t && n > 0) PF.holdings[t] = (PF.holdings[t] || 0) + n; });
  }
  $('pf-add').onclick = () => addRow();
- $('pf-save').onclick = () => { readForm(); savePF('Portefølje oppdatert fra nettsiden', false); };
+ $('pf-save').onclick = () => { readForm(); if ($('dep-row').style.display !== 'none' && $('dep-inc').checked) PF.deposits_through = $('dep-inc').dataset.date; savePF('Portefølje oppdatert fra nettsiden', false); };
  // ---------- tilkobling
  function showConn(){ $('pf-conn').style.display = 'block'; panel(true); $('pf').scrollIntoView({behavior: 'smooth'}); }
  if (!token) $('pf-conn').style.display = 'block';
@@ -828,11 +853,11 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
  // ---------- registrer handler
  let pending = null;
  document.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.kind; pending = {kind: k, ticker: b.dataset.ticker || ''};
-  $('dlg-title').textContent = k === 'buy' ? 'Registrer kjøp' : k === 'sell' ? 'Registrer salg' : 'Registrer fondssalg';
+  const k = b.dataset.kind; pending = {kind: k, ticker: b.dataset.ticker || '', to: b.dataset.to, date: b.dataset.date};
+  $('dlg-title').textContent = k === 'buy' ? 'Registrer kjøp' : k === 'sell' ? 'Registrer salg' : k === 'deposit' ? 'Registrer innskudd' : 'Registrer fondssalg';
   $('dlg-text').textContent = k === 'buy' ? (b.dataset.name + ' – juster til det du faktisk kjøpte. Beløpet trekkes fra kontanter, deretter fra fondet.') :
-   k === 'sell' ? (b.dataset.name + ' – juster til det du faktisk solgte. Beløpet legges til kontanter.') : 'Beløpet flyttes fra indeksfondet til kontanter.';
-  $('dlg-tk-row').style.display = k === 'fund' ? 'none' : 'flex'; $('dlg-n-row').style.display = k === 'fund' ? 'none' : 'flex';
+   k === 'sell' ? (b.dataset.name + ' – juster til det du faktisk solgte. Beløpet legges til kontanter.') : k === 'deposit' ? (pending.to === 'cash' ? 'Beløpet legges til kontanter.' : 'Beløpet legges til indeksfondet, siden du kjøper fond for det.') : 'Beløpet flyttes fra indeksfondet til kontanter.';
+  $('dlg-tk-row').style.display = k === 'fund' || k === 'deposit' ? 'none' : 'flex'; $('dlg-n-row').style.display = k === 'fund' || k === 'deposit' ? 'none' : 'flex';
   $('dlg-tk').value = pending.ticker; $('dlg-n').value = b.dataset.shares || ''; $('dlg-amt').value = b.dataset.amount || '';
   $('dlg-bg').style.display = 'flex';
  }));
@@ -848,11 +873,14 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:14p
    if (!t || n <= 0) return toast('Fyll inn ticker og antall');
    const left = (PF.holdings[t] || 0) - n; if (left > 0) PF.holdings[t] = left; else delete PF.holdings[t];
    PF.cash += amt;
+  } else if (pending.kind === 'deposit') {
+   if (pending.to === 'cash') PF.cash += amt; else PF.index_fund_value += amt;
+   PF.deposits_through = pending.date;
   } else {
    PF.index_fund_value = Math.max(0, PF.index_fund_value - amt); PF.cash += amt;
   }
   $('dlg-bg').style.display = 'none';
-  const msg = pending.kind === 'buy' ? 'Kjøpt ' + n + ' ' + t : pending.kind === 'sell' ? 'Solgt ' + n + ' ' + t : 'Solgt fond for ' + kr(amt);
+  const msg = pending.kind === 'buy' ? 'Kjøpt ' + n + ' ' + t : pending.kind === 'sell' ? 'Solgt ' + n + ' ' + t : pending.kind === 'deposit' ? 'Innskudd ' + kr(amt) : 'Solgt fond for ' + kr(amt);
   if (await savePF(msg + ' (registrert fra nettsiden)', false)) document.querySelectorAll('.act').forEach(b => { if (b.dataset.kind === pending.kind && (b.dataset.ticker || '') === (pending.ticker || '')) { b.textContent = '✓ Registrert'; b.disabled = true; } });
  };
  // ---------- kjørestatus og kjør nå
@@ -959,6 +987,22 @@ def plan_dates(today: date, m: dict) -> dict:
     return {"signal": signal, "trade": trade, "prep": prep, "trade_now": today == trade}
 
 
+def planned_deposits(through: date, trade: date, m: dict) -> list[dict]:
+    """Faste innskudd etter `through` (siste registrerte) og før handledagen.
+
+    Innskuddet i en handelsmåned blir stående som kontanter til handledagen; de andre går i fondet.
+    """
+    out = []
+    y, mo = through.year, through.month
+    while (y, mo) <= (trade.year, trade.month):
+        d = date(y, mo, min(int(m["deposit_day"]), calendar.monthrange(y, mo)[1]))
+        if through < d < trade:
+            out.append({"date": d.isoformat(), "amount": m["monthly_saving"],
+                        "to": "cash" if mo in m["rebalance_months"] else "fund"})
+        y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+    return out
+
+
 PERIOD_YEARS = (1, 3, 5, 10, 20)
 
 
@@ -1051,20 +1095,26 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
     prices = {c.ticker: U.price(c.symbol, as_of) or U.last_price(c.symbol, as_of) for c in cands}
     holdings = (pf or {}).get("holdings", {})
     od, example = None, False
+    today = today or date.today()
+    pdates = plan_dates(today, m)
+    planned = []
+    if pf:
+        planned = planned_deposits(date.fromisoformat(pf["deposits_through"]) if pf["deposits_through"] else today,
+                                   pdates["trade"], m)
+    plan_cash = sum(x["amount"] for x in planned if x["to"] == "cash")
+    plan_fund = sum(x["amount"] for x in planned if x["to"] == "fund")
     if pf:
         for t in holdings:
             if t not in prices:
                 prices[t] = U.last_price(yahoo_symbol(t, cfg.get("symbol_overrides")), as_of) or 0
-        od = orders(cands, holdings, pf["index_fund_value"], pf["cash"], prices, m)
+        od = orders(cands, holdings, pf["index_fund_value"] + plan_fund, pf["cash"] + plan_cash, prices, m)
     if not od or od["total"] <= 0:
         od = orders(cands, {}, max(m["min_position"], 2 * m["monthly_saving"]), 0, prices, m)
-        example, holdings = True, {}
+        example, holdings, planned = True, {}, []
     sells_value = sum(s["value"] for s in od["sells"])
-    cash = (pf or {}).get("cash", 0) if not example else 0
+    cash = (pf or {}).get("cash", 0) + plan_cash if not example else 0
     need_from_fund = max(0.0, sum(b["amount"] for b in od["buys"]) - sells_value - cash)
 
-    today = today or date.today()
-    pdates = plan_dates(today, m)
     edit_url = "#pf" if repo else "portfolio.yaml"
 
     def kr(x):
@@ -1093,10 +1143,15 @@ def build_model_page(store: Store, cfg: dict, portfolio_path: Path, repo: str | 
         parking_name=U.parking_name, growth_blocked=as_of < str(m["ask_growth_from"]) or today.isoformat() < str(m["ask_growth_from"]),
         data_json=Markup(json.dumps(data)), repo=repo, repo_json=Markup(json.dumps(repo)),
         pf_json=Markup(json.dumps({"index_fund_value": (pf or {}).get("index_fund_value", 0),
-                                    "cash": (pf or {}).get("cash", 0), "holdings": (pf or {}).get("holdings", {})})),
+                                    "cash": (pf or {}).get("cash", 0),
+                                    "deposits_through": (pf or {}).get("deposits_through"), "holdings": (pf or {}).get("holdings", {})})),
         quotes_json=Markup(json.dumps({t: [names.get(t, t), p] for t, p in prices.items() if p}).replace("<", "\\u003c")),
         pf_total=(pf or {}).get("index_fund_value", 0) + (pf or {}).get("cash", 0)
         + sum(n * (prices.get(t) or 0) for t, n in (pf or {}).get("holdings", {}).items()),
+        planned=[{**x, "date": date.fromisoformat(x["date"])} for x in planned],
+        prep_late=today > pdates["prep"],
+        dep_json=Markup(json.dumps({"day": m["deposit_day"], "amount": m["monthly_saving"], "trade": pdates["trade"].isoformat(),
+                                    "months": m["rebalance_months"]})),
         generated_label=_now_label())
     out_dir = Path(cfg["reports_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)

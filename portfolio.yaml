@@ -5,6 +5,8 @@
 index_fund_value: 10000  # nåverdien av indeksfondet ditt (parkeringsplassen), i kr
 cash: 0                  # ledige penger på kontoen, i kr
 
+deposits_through: 2026-12-08  # innskudd til og med denne datoen er med i tallene over
+
 holdings: {}             # aksjer du eier, ticker: antall – f.eks.
                          # holdings:
                          #   KOG: 40

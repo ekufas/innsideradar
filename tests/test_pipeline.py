@@ -259,3 +259,13 @@ def test_index_only_day_is_not_a_trading_day():
     U.px["OBX.OL"] = {d: (10.0, 0.0) for d in days}
     U._drop_index_only_days()
     assert U.bdays == days[:3] and "2026-12-24" not in U.bench
+
+
+def test_planned_deposits_count_towards_next_trade_day():
+    from innsideradar.model import model_cfg, planned_deposits
+    m = {**model_cfg({}), "monthly_saving": 10_000, "deposit_day": 29}
+    got = planned_deposits(date(2026, 12, 8), date(2027, 1, 4), m)
+    assert [(x["date"], x["to"]) for x in got] == [("2026-12-29", "cash")]
+    assert planned_deposits(date(2026, 12, 29), date(2027, 1, 4), m) == []      # registrert: telles ikke to ganger
+    got = planned_deposits(date(2026, 12, 29), date(2027, 4, 1), m)
+    assert [(x["date"], x["to"]) for x in got] == [("2027-01-29", "fund"), ("2027-02-28", "fund"), ("2027-03-29", "cash")]
