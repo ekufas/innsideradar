@@ -1,13 +1,9 @@
-# Din portefølje – oppdater etter at du har handlet.
-# Kan redigeres direkte i GitHub-appen eller på github.com (blyant-ikonet).
-# Modellen bruker dette til å regne ut nøyaktig hva du skal kjøpe og selge.
+# Din portefølje – oppdateres fra nettsiden eller her.
+# index_fund_value: verdien av indeksfondet (parkeringsplassen), cash: ledige penger, holdings: ticker: antall aksjer
 
-index_fund_value: 10000  # nåverdien av indeksfondet ditt (parkeringsplassen), i kr
-cash: 0                  # ledige penger på kontoen, i kr
+index_fund_value: 0
+cash: 10106
+# deposits_through: innskudd til og med denne datoen er med i tallene over
+deposits_through: 2026-12-08
 
-deposits_through: 2026-12-08  # innskudd til og med denne datoen er med i tallene over
-
-holdings: {}             # aksjer du eier, ticker: antall – f.eks.
-                         # holdings:
-                         #   KOG: 40
-                         #   HAUTO: 120
+holdings: {}
