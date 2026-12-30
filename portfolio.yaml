@@ -2,8 +2,9 @@
 # index_fund_value: verdien av indeksfondet (parkeringsplassen), cash: ledige penger, holdings: ticker: antall aksjer
 
 index_fund_value: 0
-cash: 10106
+cash: 0
 # deposits_through: innskudd til og med denne datoen er med i tallene over
 deposits_through: 2026-12-08
 
-holdings: {}
+holdings:
+  HUNT: 620
